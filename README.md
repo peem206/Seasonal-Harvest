@@ -28,17 +28,16 @@
 โปรเจกต์นี้เขียนด้วย HTML, CSS และ JavaScript จึงไม่ต้องติดตั้งโปรแกรมเสริม สามารถรันได้ตามนี้:
 
 1. **ดาวน์โหลดโค้ด:**
-   ```bash
-   git clone [ลิงก์ GitHub Repository ของคุณ]
-   cd cozy-seasonal-farm
    ```
-   *(หรือกดปุ่ม `Code` -> `Download ZIP` แล้วแตกไฟล์)*
+ [https://github.com/peem206/Seasonal-Harvest.git]
+ (หรือกดปุ่ม Code -> Download ZIP แล้วแตกไฟล์)
+   ```
 
 2. **ตั้งค่า API Key:**
-   * เปิดไฟล์ `cozy_seasonal_farm.html` (หรือ `index.html`) ด้วย VS Code แล้วใส่ Gemini API Key ในช่องที่กำหนด (ดูวิธีในข้อ 5)
+   * เปิดไฟล์ `Seasonal Harvest.html` (หรือ `index.html`) ด้วย VS Code แล้วใส่ Gemini API Key ในช่องที่กำหนด (ดูวิธีในข้อ 5)
 
 3. **เปิดเล่นผ่านเว็บเซิร์ฟเวอร์จำลอง:**
-   * **วิธีที่ 1 (VS Code):** คลิกขวาที่ไฟล์ `cozy_seasonal_farm.html` แล้วเลือก **"Open with Live Server"**
+   * **วิธีที่ 1 (VS Code):** คลิกขวาที่ไฟล์ `Seasonal Harvest.html` แล้วเลือก **"Open with Live Server"**
    * **วิธีที่ 2 (Python):** พิมพ์คำสั่งนี้ใน Terminal:
      ```bash
      python -m http.server 8000
@@ -55,10 +54,10 @@
 ### หน้าที่ของแต่ละไฟล์
 | ชื่อไฟล์ | หน้าที่หลัก |
 | :--- | :--- |
-| `cozy_seasonal_farm.html` *(หรือ `index.html`)* | ไฟล์หลักของเกมทั้งหมด รวมหน้าจอเกม กราฟิก ระบบเสียง ระบบฐานข้อมูลคะแนน และโค้ดส่วน AI |
+| `Seasonal Harvest.html` *(หรือ `index.html`)* | ไฟล์หลักของเกมทั้งหมด รวมหน้าจอเกม กราฟิก ระบบเสียง ระบบฐานข้อมูลคะแนน และโค้ดส่วน AI |
 | `README.md` | คู่มือแนะนำโครงงาน วิธีติดตั้ง และวิธีตั้งค่า API Key |
 
-### ตำแหน่งโค้ดส่วน AI ในไฟล์ `cozy_seasonal_farm.html`
+### ตำแหน่งโค้ดส่วน AI ในไฟล์ `Seasonal Harvest.html`
 1. **AI ดึงราคาจริงจากตลาดไท (`talaadthai.com`)**
    * **ฟังก์ชัน:** `fetchRealTalaadThaiPrices()` และ `applyTalaadThaiDataToMarket()` (ประมาณบรรทัด `483 – 558`)
    * **การทำงาน:** ส่งคำสั่งไปที่ Gemini API เพื่อค้นหาราคาผักผลไม้ 10 ชนิดของวันที่เล่นจริง แล้วนำมาคำนวณเป็นค่าเริ่มต้นของความต้องการซื้อ (Demand) และปริมาณของในตลาด (Supply)
@@ -80,7 +79,7 @@
 ### วิธีใส่ Gemini API Key (สำหรับดึงราคาตลาดไท)
 1. เข้าเว็บ [Google AI Studio](https://aistudio.google.com/) และล็อกอินด้วยบัญชี Google
 2. กด **"Get API key"** -> **"Create API key"** แล้วคัดลอกคีย์ที่ได้
-3. เปิดไฟล์ `cozy_seasonal_farm.html` ค้นหาฟังก์ชัน `fetchRealTalaadThaiPrices()` (ประมาณบรรทัด `505`)
+3. เปิดไฟล์ `Seasonal Harest.html` ค้นหาฟังก์ชัน `fetchRealTalaadThaiPrices()` (ประมาณบรรทัด `505`)
 4. นำคีย์มาวางในตัวแปร `apiKey`:
    ```javascript
    const apiKey = "วาง_GEMINI_API_KEY_ของคุณที่นี่";
