@@ -19,7 +19,7 @@
 ## (2) ลิงก์ใช้งานโปรแกรม
 
 * **ลิงก์เข้าเล่นเกม:** `[วางลิงก์ GitHub Pages / Vercel / Netlify ที่นี่]`
-* **ลิงก์โค้ด (Repository):** `[วางลิงก์ GitHub Repository ที่นี่]`
+* **ลิงก์โค้ด (Repository):** `[(https://github.com/peem206/Seasonal-Harvest/blob/main/Seasonal%20Harvest.html)]`
 
 ---
 
