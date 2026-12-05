@@ -28,7 +28,6 @@
 โปรเจกต์นี้เขียนด้วย HTML, CSS และ JavaScript จึงไม่ต้องติดตั้งโปรแกรมเสริม สามารถรันได้ตามนี้:
 
 1. **ดาวน์โหลดโค้ด:**
-   ```
 [https://github.com/peem206/Seasonal-Harvest.git]
 (หรือกดปุ่ม Code -> Download ZIP แล้วแตกไฟล์)
    ```
