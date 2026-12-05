@@ -30,7 +30,6 @@
 1. **ดาวน์โหลดโค้ด:**
 [https://github.com/peem206/Seasonal-Harvest.git]
 (หรือกดปุ่ม Code -> Download ZIP แล้วแตกไฟล์)
-   ```
 
 2. **ตั้งค่า API Key:**
    * เปิดไฟล์ `Seasonal Harvest.html` (หรือ `index.html`) ด้วย VS Code แล้วใส่ Gemini API Key ในช่องที่กำหนด (ดูวิธีในข้อ 5)
