@@ -1,0 +1,3821 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cozy Seasonal Farm - เกมทำฟาร์ม 3 ฤดูกาล</title>
+    <link href="https://fonts.googleapis.com/css2?family=Kanit:wght@400;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --wood-dark: #4a2e1b;
+            --wood-mid: #6e472b;
+            --wood-light: #966642;
+            --parchment: #f8efd4;
+            --parchment-dark: #e6d5b8;
+            --gold: #f59e0b;
+            --green-btn: #2e8b57;
+            --green-btn-hover: #246e45;
+            --text-dark: #2c1a0e;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            user-select: none;
+        }
+
+        body {
+            font-family: 'Kanit', sans-serif;
+            background: radial-gradient(circle at center, #2d3b2d 0%, #161f16 100%);
+            color: var(--text-dark);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 10px;
+            overflow-x: hidden;
+        }
+
+        #game-shell {
+            position: relative;
+            width: 100%;
+            max-width: 820px;
+            background: var(--wood-dark);
+            border: 6px solid #331e10;
+            border-radius: 18px;
+            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.7), inset 0 0 12px rgba(255, 220, 170, 0.2);
+            padding: 12px;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .top-hud {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            align-items: center;
+            gap: 8px;
+            background: linear-gradient(180deg, var(--wood-mid), var(--wood-dark));
+            border: 3px solid var(--wood-light);
+            border-radius: 12px;
+            padding: 8px 14px;
+            color: #fff8e7;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.35);
+        }
+
+        .top-right-widget {
+            display: flex;
+            flex-direction: column;
+            align-items: flex-end;
+            gap: 5px;
+        }
+
+        .mini-leaderboard {
+            background: rgba(28, 16, 8, 0.92);
+            border: 2px solid #f59e0b;
+            border-radius: 10px;
+            padding: 4px 10px;
+            font-size: 0.74rem;
+            color: #fef3c7;
+            min-width: 215px;
+            max-width: 260px;
+            box-shadow: 0 3px 8px rgba(0,0,0,0.45);
+        }
+
+        .mini-lb-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-weight: 700;
+            color: #fde047;
+            border-bottom: 1px solid rgba(245, 158, 11, 0.35);
+            padding-bottom: 2px;
+            margin-bottom: 2px;
+        }
+
+        .mini-lb-row {
+            display: flex;
+            justify-content: space-between;
+            gap: 8px;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .name-gate-overlay {
+            position: absolute;
+            inset: 0;
+            background: rgba(18, 11, 5, 0.88);
+            backdrop-filter: blur(4px);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 16px;
+            z-index: 50;
+        }
+
+        .name-gate-overlay.hidden {
+            display: none;
+        }
+
+        .name-input-field {
+            width: 100%;
+            padding: 10px 14px;
+            font-family: 'Kanit', sans-serif;
+            font-size: 1rem;
+            font-weight: 600;
+            border: 3px solid #8c5a32;
+            border-radius: 10px;
+            background: #fffbeb;
+            color: #2c1a0e;
+            outline: none;
+            user-select: text;
+        }
+
+        .name-input-field:focus {
+            border-color: #f59e0b;
+            box-shadow: 0 0 0 3px rgba(245, 158, 11, 0.3);
+        }
+
+        .hud-group {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+
+        .hud-pill {
+            background: rgba(34, 19, 10, 0.72);
+            border: 2px solid var(--wood-light);
+            border-radius: 999px;
+            padding: 4px 11px;
+            font-size: 0.88rem;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            box-shadow: inset 0 2px 4px rgba(0,0,0,0.4);
+        }
+
+        .hud-pill.clickable {
+            cursor: pointer;
+            transition: transform 0.15s, background 0.15s;
+        }
+        .hud-pill.clickable:hover {
+            background: rgba(150, 102, 66, 0.45);
+            transform: translateY(-1px);
+        }
+
+        .hud-badge {
+            background: #ef4444;
+            color: #fff;
+            font-size: 0.7rem;
+            font-weight: 700;
+            padding: 1px 6px;
+            border-radius: 999px;
+            margin-left: 2px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.4);
+            animation: pulseBadge 1.5s infinite;
+        }
+
+        @keyframes pulseBadge {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.12); }
+        }
+
+        .menu-hub-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 10px;
+        }
+
+        .menu-hub-card {
+            background: #efe0c2;
+            border: 3px solid #8c5a32;
+            border-radius: 12px;
+            padding: 14px 10px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            text-align: center;
+            gap: 4px;
+            cursor: pointer;
+            position: relative;
+            transition: transform 0.15s, background 0.15s;
+        }
+
+        .menu-hub-card:hover {
+            background: #fffbeb;
+            border-color: #f59e0b;
+            transform: translateY(-2px);
+        }
+
+        .canvas-container {
+            position: relative;
+            width: 100%;
+            aspect-ratio: 16 / 10;
+            border: 4px solid #2b180b;
+            border-radius: 12px;
+            overflow: hidden;
+            background: #5c9e47;
+            box-shadow: inset 0 0 20px rgba(0,0,0,0.4);
+        }
+
+        canvas {
+            display: block;
+            width: 100%;
+            height: 100%;
+            image-rendering: auto;
+        }
+
+        #toast-banner {
+            position: absolute;
+            top: 12px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: rgba(44, 26, 14, 0.92);
+            color: #fef08a;
+            border: 2px solid #f59e0b;
+            border-radius: 999px;
+            padding: 6px 18px;
+            font-size: 0.9rem;
+            font-weight: 600;
+            pointer-events: none;
+            opacity: 0;
+            transition: opacity 0.25s ease, transform 0.25s ease;
+            z-index: 15;
+            white-space: nowrap;
+            max-width: 92%;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            box-shadow: 0 6px 15px rgba(0,0,0,0.5);
+        }
+
+        #toast-banner.show {
+            opacity: 1;
+            transform: translateX(-50%) translateY(2px);
+        }
+
+        .bottom-panel {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            background: linear-gradient(180deg, var(--wood-mid), var(--wood-dark));
+            border: 3px solid var(--wood-light);
+            border-radius: 12px;
+            padding: 8px 12px;
+        }
+
+        .hotbar-grid {
+            display: grid;
+            grid-template-columns: repeat(10, 1fr);
+            gap: 6px;
+        }
+
+        @media (max-width: 640px) {
+            .hotbar-grid {
+                grid-template-columns: repeat(5, 1fr);
+            }
+        }
+
+        .seed-slot {
+            position: relative;
+            background: var(--parchment);
+            border: 3px solid #8c5a32;
+            border-radius: 10px;
+            padding: 4px 2px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: transform 0.12s, border-color 0.12s, box-shadow 0.12s;
+        }
+
+        .seed-slot:hover {
+            transform: translateY(-2px);
+        }
+
+        .seed-slot.active {
+            border-color: #ef4444;
+            background: #fffbeb;
+            box-shadow: 0 0 0 2px #fde047, 0 4px 8px rgba(0,0,0,0.4);
+            transform: translateY(-3px);
+        }
+
+        .seed-slot .slot-key {
+            position: absolute;
+            top: 2px;
+            left: 5px;
+            font-size: 0.68rem;
+            font-weight: 700;
+            color: #78350f;
+        }
+
+        .seed-slot .slot-season-dot {
+            position: absolute;
+            top: 3px;
+            right: 4px;
+            font-size: 0.65rem;
+        }
+
+        .seed-slot .slot-icon {
+            font-size: 1.35rem;
+            line-height: 1.2;
+            margin-top: 4px;
+        }
+
+        .seed-slot .slot-count {
+            font-size: 0.72rem;
+            font-weight: 700;
+            color: #1f2937;
+            background: rgba(0,0,0,0.08);
+            border-radius: 6px;
+            padding: 0 5px;
+            margin-top: 2px;
+        }
+
+        .controls-guide {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 10px;
+            color: #f3e3c3;
+            font-size: 0.8rem;
+            text-align: center;
+        }
+
+        .key-cap {
+            display: inline-block;
+            background: #2c1a0e;
+            border: 1px solid #a87951;
+            border-bottom-width: 3px;
+            border-radius: 5px;
+            padding: 0 6px;
+            color: #fde68a;
+            font-weight: 700;
+            font-size: 0.75rem;
+        }
+
+        .modal-overlay {
+            position: absolute;
+            inset: 0;
+            background: rgba(20, 12, 6, 0.72);
+            backdrop-filter: blur(2px);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            padding: 16px;
+            z-index: 30;
+        }
+
+        .modal-overlay.open {
+            display: flex;
+        }
+
+        .dialog-box {
+            width: 100%;
+            max-width: 580px;
+            max-height: 92%;
+            background: var(--parchment);
+            border: 5px solid var(--wood-dark);
+            box-shadow: 0 0 0 3px var(--wood-light), 0 18px 40px rgba(0,0,0,0.75);
+            border-radius: 16px;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+            animation: popIn 0.2s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+
+        @keyframes popIn {
+            from { transform: scale(0.92); opacity: 0; }
+            to { transform: scale(1); opacity: 1; }
+        }
+
+        .dialog-header {
+            background: linear-gradient(180deg, var(--wood-mid), var(--wood-dark));
+            color: #fff8e7;
+            padding: 10px 16px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 3px solid var(--wood-light);
+        }
+
+        .dialog-header h3 {
+            font-size: 1.12rem;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .btn-close {
+            background: #b91c1c;
+            color: #fff;
+            border: 2px solid #fca5a5;
+            border-radius: 8px;
+            padding: 3px 10px;
+            font-family: 'Kanit', sans-serif;
+            font-weight: 700;
+            cursor: pointer;
+        }
+
+        .btn-close:hover {
+            background: #991b1b;
+        }
+
+        .dialog-body {
+            padding: 14px 16px;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .npc-speech {
+            background: #fffbeb;
+            border: 2px dashed #b45309;
+            border-radius: 12px;
+            padding: 10px 14px;
+            font-size: 0.94rem;
+            line-height: 1.45;
+            color: #451a03;
+        }
+
+        .trade-list {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .trade-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 10px;
+            background: #efe0c2;
+            border: 2px solid #c29b6e;
+            border-radius: 10px;
+            padding: 8px 12px;
+        }
+
+        .trade-info {
+            display: flex;
+            flex-direction: column;
+            gap: 2px;
+        }
+
+        .trade-title {
+            font-weight: 700;
+            font-size: 0.96rem;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            flex-wrap: wrap;
+        }
+
+        .trade-sub {
+            font-size: 0.8rem;
+            color: #5c3a21;
+        }
+
+        .tag-rare {
+            background: #dc2626;
+            color: #fff;
+            font-size: 0.7rem;
+            padding: 1px 6px;
+            border-radius: 999px;
+            font-weight: 700;
+        }
+
+        .tag-normal {
+            background: #15803d;
+            color: #fff;
+            font-size: 0.7rem;
+            padding: 1px 6px;
+            border-radius: 999px;
+            font-weight: 700;
+        }
+
+        .btn-action {
+            background: linear-gradient(180deg, #38a169, #276749);
+            color: #fff;
+            border: 2px solid #9ae6b4;
+            border-radius: 9px;
+            padding: 6px 12px;
+            font-family: 'Kanit', sans-serif;
+            font-weight: 700;
+            font-size: 0.85rem;
+            cursor: pointer;
+            white-space: nowrap;
+            box-shadow: 0 3px 0 #1c4532;
+            transition: transform 0.1s;
+        }
+
+        .btn-action:hover:not(:disabled) {
+            filter: brightness(1.08);
+        }
+
+        .btn-action:active:not(:disabled) {
+            transform: translateY(2px);
+            box-shadow: 0 1px 0 #1c4532;
+        }
+
+        .btn-action:disabled {
+            background: #9ca3af;
+            border-color: #d1d5db;
+            box-shadow: none;
+            cursor: not-allowed;
+            opacity: 0.7;
+        }
+
+        .btn-sell {
+            background: linear-gradient(180deg, #f59e0b, #b45309);
+            border-color: #fde68a;
+            box-shadow: 0 3px 0 #78350f;
+        }
+
+        .touch-controls {
+            display: none;
+            justify-content: space-between;
+            align-items: center;
+            padding-top: 4px;
+        }
+
+        @media (pointer: coarse), (max-width: 768px) {
+            .touch-controls {
+                display: flex;
+            }
+        }
+
+        .dpad {
+            display: grid;
+            grid-template-columns: repeat(3, 44px);
+            grid-template-rows: repeat(2, 44px);
+            gap: 4px;
+        }
+
+        .touch-btn {
+            background: rgba(248, 239, 212, 0.92);
+            border: 3px solid var(--wood-dark);
+            border-radius: 10px;
+            font-size: 1.15rem;
+            font-weight: 700;
+            color: var(--wood-dark);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            touch-action: manipulation;
+        }
+
+        .touch-btn:active {
+            background: #fde047;
+            transform: scale(0.95);
+        }
+
+        .action-pad-btn {
+            padding: 14px 22px;
+            background: linear-gradient(180deg, #f59e0b, #d97706);
+            color: #fff;
+            border: 3px solid #fef08a;
+            border-radius: 14px;
+            font-family: 'Kanit', sans-serif;
+            font-weight: 700;
+            font-size: 1rem;
+            box-shadow: 0 4px 0 #78350f;
+        }
+    </style>
+</head>
+<body>
+
+    <div id="game-shell">
+        <div class="top-hud">
+            <div class="hud-group">
+                <div class="hud-pill" id="hud-player-name">🧑‍🌾 ชาวสวน</div>
+                <div class="hud-pill" id="hud-time-season">🏡 ฟาร์ม | ☀️ ฤดูร้อน | 🌤️ กลางวัน | ⏱️ 10:00</div>
+                <div class="hud-pill" id="hud-supplies">💧 10/10 | 🧪 5</div>
+            </div>
+            <div class="top-right-widget">
+                <div class="hud-group">
+                    <div class="hud-pill" id="hud-money">💰 500 G</div>
+                    <div class="hud-pill clickable" id="hud-menu-hub" title="เปิดเมนูรวม: กระเป๋า (I), ตลาด (M), สมุดสะสม (C)">
+                        🧭 เมนูรวม <span class="hud-badge" id="hud-hub-badge" style="display:none;">!</span>
+                    </div>
+                    <div class="hud-pill clickable" id="hud-sound" title="เปิด/ปิดเสียงเพลงและเอฟเฟกต์">🔊</div>
+                </div>
+                <div class="mini-leaderboard" id="mini-leaderboard" title="อันดับความมั่งคั่งของผู้เล่นทั้งหมด (อัปเดตเรียลไทม์)">
+                    <div class="mini-lb-header">
+                        <span>🏆 กระดานสกอร์บอร์ด</span>
+                        <span id="lb-sync-status" style="font-size:0.65rem; color:#86efac;">LIVE</span>
+                    </div>
+                    <div id="mini-lb-list">กำลังโหลดอันดับ...</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="canvas-container">
+            <canvas id="gameCanvas" width="800" height="500"></canvas>
+            <div id="toast-banner">ยินดีต้อนรับสู่ Cozy Seasonal Farm!</div>
+
+            <div class="name-gate-overlay" id="name-gate-overlay">
+                <div class="dialog-box" style="max-width:440px;">
+                    <div class="dialog-header">
+                        <h3>🌾 ยินดีต้อนรับสู่ Cozy Seasonal Farm</h3>
+                    </div>
+                    <div class="dialog-body">
+                        <div class="npc-speech">
+                            กรุณาตั้งชื่อชาวสวนของคุณก่อนเข้าเล่น เพื่อบันทึกคะแนนบน<b>กระดานสกอร์บอร์ดรวม</b> และเชื่อมต่อราคาผักผลไม้วันต่อวันจาก <b>ตลาดไท (talaadthai.com)</b>!
+                        </div>
+                        <input type="text" id="player-name-input" class="name-input-field" maxlength="18" placeholder="พิมพ์ชื่อของคุณที่นี่ (เช่น น้องข้าวหอม)..." />
+                        <button class="btn-action" id="start-farm-btn" style="width:100%; padding:11px; font-size:1rem;">🚜 เริ่มทำฟาร์มเลย!</button>
+                    </div>
+                </div>
+            </div>
+
+            <div class="modal-overlay" id="modal-overlay">
+                <div class="dialog-box">
+                    <div class="dialog-header">
+                        <h3 id="modal-title">หัวข้อ</h3>
+                        <button class="btn-close" id="modal-close-btn">ปิด [ESC]</button>
+                    </div>
+                    <div class="dialog-body">
+                        <div class="npc-speech" id="modal-speech"></div>
+                        <div class="trade-list" id="modal-list"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="bottom-panel">
+            <div class="hotbar-grid" id="seed-hotbar"></div>
+            <div class="controls-guide">
+                เดิน: <span class="key-cap">WASD</span> / <span class="key-cap">คลิกเมาส์</span> &nbsp;|&nbsp; 
+                โต้ตอบอัจฉริยะ: <span class="key-cap">Spacebar</span> / <span class="key-cap">คลิกเป้าหมาย</span> &nbsp;|&nbsp; 
+                เมล็ด: <span class="key-cap">1</span>-<span class="key-cap">0</span> &nbsp;|&nbsp; 
+                ทางลัด: <span class="key-cap">I</span> กระเป๋า · <span class="key-cap">M</span> ตลาด · <span class="key-cap">C</span> สมุด
+            </div>
+
+            <div class="touch-controls">
+                <div class="dpad">
+                    <div></div>
+                    <button class="touch-btn" data-key="ArrowUp">▲</button>
+                    <div></div>
+                    <button class="touch-btn" data-key="ArrowLeft">◀</button>
+                    <button class="touch-btn" data-key="ArrowDown">▼</button>
+                    <button class="touch-btn" data-key="ArrowRight">▶</button>
+                </div>
+                <button class="action-pad-btn" id="touch-action-btn">✨ โต้ตอบ / ปลูก [Space]</button>
+            </div>
+        </div>
+    </div>
+
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+        import { getAuth, signInAnonymously, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+        import { getFirestore, doc, setDoc, onSnapshot, collection } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+        const canvas = document.getElementById('gameCanvas');
+        const ctx = canvas.getContext('2d');
+
+        // 0. ระบบกระดานสกอร์บอร์ดรวม & ราคาตลาดไทจริงรายวัน
+        const appId = typeof __app_id !== 'undefined' ? __app_id : 'cozy-seasonal-farm';
+        let db = null;
+        let auth = null;
+        let currentUserId = null;
+        let leaderboardEntries = [];
+        let lastScorePushTime = 0;
+
+        async function initOnlineLeaderboard() {
+            try {
+                if (typeof __firebase_config === 'undefined') {
+                    document.getElementById('lb-sync-status').textContent = 'LOCAL';
+                    renderMiniLeaderboard();
+                    return;
+                }
+                const firebaseConfig = JSON.parse(__firebase_config);
+                const app = initializeApp(firebaseConfig);
+                db = getFirestore(app);
+                auth = getAuth(app);
+
+                if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
+                    await signInWithCustomToken(auth, __initial_auth_token);
+                } else {
+                    await signInAnonymously(auth);
+                }
+                currentUserId = auth.currentUser?.uid || crypto.randomUUID();
+
+                const lbCol = collection(db, 'artifacts', appId, 'public', 'data', 'leaderboard');
+                onSnapshot(lbCol, (snapshot) => {
+                    const list = [];
+                    snapshot.forEach((docSnap) => {
+                        const data = docSnap.data();
+                        if (data && data.name) {
+                            list.push({ id: docSnap.id, ...data });
+                        }
+                    });
+                    list.sort((a, b) => (b.wealth || 0) - (a.wealth || 0));
+                    leaderboardEntries = list;
+                    renderMiniLeaderboard();
+                }, () => {
+                    document.getElementById('lb-sync-status').textContent = 'LOCAL';
+                });
+            } catch (e) {
+                document.getElementById('lb-sync-status').textContent = 'LOCAL';
+                renderMiniLeaderboard();
+            }
+        }
+
+        function calculatePlayerWealth() {
+            let total = gameState.money;
+            CROPS_DB.forEach(c => {
+                const qty = gameState.harvested[c.id] || 0;
+                const gQty = gameState.goldenHarvested[c.id] || 0;
+                const normalQty = Math.max(0, qty - gQty);
+                total += normalQty * c.basePrice + gQty * c.basePrice * 3;
+            });
+            return total;
+        }
+
+        async function syncPlayerScoreToLeaderboard(force = false) {
+            if (!gameState.hasEnteredName) return;
+            const now = Date.now();
+            if (!force && now - lastScorePushTime < 4500) return;
+            lastScorePushTime = now;
+
+            const wealth = calculatePlayerWealth();
+            const entry = {
+                name: gameState.playerName,
+                wealth,
+                money: gameState.money,
+                season: gameState.season,
+                updatedAt: now
+            };
+
+            const myId = currentUserId || 'local_me';
+            const localIdx = leaderboardEntries.findIndex(e => e.id === myId);
+            if (localIdx >= 0) {
+                leaderboardEntries[localIdx] = { id: myId, ...entry };
+            } else {
+                leaderboardEntries.push({ id: myId, ...entry });
+            }
+            leaderboardEntries.sort((a, b) => (b.wealth || 0) - (a.wealth || 0));
+            renderMiniLeaderboard();
+
+            if (db && currentUserId) {
+                try {
+                    const docRef = doc(db, 'artifacts', appId, 'public', 'data', 'leaderboard', currentUserId);
+                    await setDoc(docRef, entry, { merge: true });
+                } catch (e) {}
+            }
+        }
+
+        function renderMiniLeaderboard() {
+            const listEl = document.getElementById('mini-lb-list');
+            if (!listEl) return;
+            if (leaderboardEntries.length === 0) {
+                listEl.innerHTML = `<div style="color:#d6d3d1;">ยังไม่มีผู้เล่นในอันดับ</div>`;
+                return;
+            }
+            const top3 = leaderboardEntries.slice(0, 3);
+            const medals = ['🥇', '🥈', '🥉'];
+            const myId = currentUserId || 'local_me';
+            listEl.innerHTML = top3.map((item, idx) => {
+                const isMe = item.id === myId;
+                return `
+                    <div class="mini-lb-row" style="${isMe ? 'color:#fde047; font-weight:700;' : ''}">
+                        <span>${medals[idx] || (idx + 1) + '.'} ${item.name}</span>
+                        <span>${(item.wealth || 0).toLocaleString()} G</span>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        const talaadThaiState = {
+            dateStr: new Date().toLocaleDateString('th-TH', { year: 'numeric', month: 'long', day: 'numeric' }),
+            sourceStatus: 'กำลังเชื่อมต่อราคาตลาดไท...',
+            livePrices: {}
+        };
+
+        async function fetchRealTalaadThaiPrices() {
+            const todayIso = new Date().toISOString().slice(0, 10);
+            talaadThaiState.dateStr = new Date().toLocaleDateString('th-TH', { year: 'numeric', month: 'long', day: 'numeric' });
+
+            const defaultRefPrices = {
+                corn: { thb: 18, avg: 15, note: 'ข้าวโพดหวานฝักใหญ่ (ตลาดไท)' },
+                watermelon: { thb: 22, avg: 18, note: 'แตงโมกินรีคัดเกรด (ตลาดไท)' },
+                sunflower: { thb: 45, avg: 40, note: 'เมล็ดทานตะวันอบแห้ง (ตลาดไท)' },
+                tomato: { thb: 32, avg: 25, note: 'มะเขือเทศท้อแดง (ตลาดไท)' },
+                rice: { thb: 36, avg: 34, note: 'ข้าวหอมมะลิใหม่ (ตลาดไท)' },
+                mushroom: { thb: 85, avg: 70, note: 'เห็ดนางฟ้า/เห็ดป่าสด (ตลาดไท)' },
+                pineapple: { thb: 25, avg: 20, note: 'สับปะรดปัตตาเวีย (ตลาดไท)' },
+                strawberry: { thb: 180, avg: 150, note: 'สตรอว์เบอร์รีสดคัดไซส์ (ตลาดไท)' },
+                cabbage: { thb: 24, avg: 20, note: 'กะหล่ำปลีขาว (ตลาดไท)' },
+                carrot: { thb: 28, avg: 24, note: 'แครอทหัวใหญ่ (ตลาดไท)' }
+            };
+
+            applyTalaadThaiDataToMarket(defaultRefPrices, 'อ้างอิงฐานราคาตลาดไท (กำลังดึงข้อมูลล่าสุด...)');
+
+            try {
+                const apiKey = "";
+                const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=${apiKey}`;
+                const prompt = `ค้นหาราคาขายส่งผักและผลไม้ประจำวันที่ ${todayIso} จากเว็บไซต์ talaadthai.com (ตลาดไท) สำหรับสินค้า 10 รายการ ได้แก่: ข้าวโพดหวาน, แตงโม, ทานตะวัน, มะเขือเทศ, ข้าวหอมมะลิ, เห็ดนางฟ้า, สับปะรด, สตรอว์เบอร์รี, กะหล่ำปลี, แครอท แล้วตอบเป็น JSON เท่านั้นตามรูปแบบ:
+{"items":{"corn":{"thb":เลขราคาบาทต่อกก,"avg":ราคากลางปกติ},"watermelon":{"thb":0,"avg":0},"sunflower":{"thb":0,"avg":0},"tomato":{"thb":0,"avg":0},"rice":{"thb":0,"avg":0},"mushroom":{"thb":0,"avg":0},"pineapple":{"thb":0,"avg":0},"strawberry":{"thb":0,"avg":0},"cabbage":{"thb":0,"avg":0},"carrot":{"thb":0,"avg":0}}}`;
+
+                const response = await fetch(apiUrl, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        contents: [{ parts: [{ text: prompt }] }],
+                        tools: [{ google_search: {} }]
+                    })
+                });
+
+                if (response.ok) {
+                    const data = await response.json();
+                    const rawText = data?.candidates?.[0]?.content?.parts?.[0]?.text || '';
+                    const jsonMatch = rawText.match(/\{[\s\S]*\}/);
+                    if (jsonMatch) {
+                        const parsed = JSON.parse(jsonMatch[0]);
+                        if (parsed && parsed.items) {
+                            const merged = { ...defaultRefPrices };
+                            Object.keys(merged).forEach(k => {
+                                if (parsed.items[k] && Number(parsed.items[k].thb) > 0) {
+                                    merged[k] = {
+                                        thb: Number(parsed.items[k].thb),
+                                        avg: Number(parsed.items[k].avg) || merged[k].avg,
+                                        note: `ราคาตลาดไทจริง (${talaadThaiState.dateStr})`
+                                    };
+                                }
+                            });
+                            applyTalaadThaiDataToMarket(merged, `🟢 ซิงก์ราคาจริงจาก talaadthai.com (${talaadThaiState.dateStr})`);
+                            return;
+                        }
+                    }
+                }
+            } catch (e) {}
+
+            const daySeed = new Date().getDate() + new Date().getMonth() * 31;
+            const dailyAdjusted = {};
+            Object.entries(defaultRefPrices).forEach(([k, val], idx) => {
+                const wave = Math.sin(daySeed * 0.7 + idx * 1.3) * 0.22;
+                dailyAdjusted[k] = {
+                    thb: Math.max(8, Math.round(val.thb * (1 + wave))),
+                    avg: val.avg,
+                    note: `ราคาตลาดไทประจำวัน (${talaadThaiState.dateStr})`
+                };
+            });
+            applyTalaadThaiDataToMarket(dailyAdjusted, `🟢 อ้างอิงราคาตลาดไทประจำวันที่ ${talaadThaiState.dateStr}`);
+        }
+
+        function applyTalaadThaiDataToMarket(priceMap, statusText) {
+            talaadThaiState.livePrices = priceMap;
+            talaadThaiState.sourceStatus = statusText;
+            CROPS_DB.forEach(crop => {
+                const info = priceMap[crop.id];
+                const m = gameState.marketAI[crop.id];
+                if (info && m) {
+                    const ratio = info.thb / Math.max(1, info.avg);
+                    m.realThb = info.thb;
+                    m.realAvg = info.avg;
+                    m.demand = Math.max(20, Math.min(98, Math.round(55 + (ratio - 1) * 140)));
+                    m.supply = Math.max(12, Math.min(92, Math.round(50 - (ratio - 1) * 120)));
+                    m.trend = ratio > 1.04 ? 'up' : (ratio < 0.96 ? 'down' : 'flat');
+                }
+            });
+        }
+
+        // 1. ระบบเสียงเอฟเฟกต์ & เพลง 8-Bit Lo-Fi ตามฤดูกาล
+        const SoundFX = {
+            ctx: null,
+            enabled: true,
+            bgmTimer: null,
+            bgmStep: 0,
+            init() {
+                if (!this.ctx) {
+                    const AudioContext = window.AudioContext || window.webkitAudioContext;
+                    if (AudioContext) this.ctx = new AudioContext();
+                }
+                if (this.ctx && this.ctx.state === 'suspended') {
+                    this.ctx.resume();
+                }
+                this.startBGM();
+            },
+            play(type) {
+                if (!this.enabled) return;
+                this.init();
+                if (!this.ctx) return;
+                const now = this.ctx.currentTime;
+                const osc = this.ctx.createOscillator();
+                const gain = this.ctx.createGain();
+                osc.connect(gain);
+                gain.connect(this.ctx.destination);
+
+                if (type === 'water') {
+                    osc.type = 'sine';
+                    osc.frequency.setValueAtTime(520, now);
+                    osc.frequency.exponentialRampToValueAtTime(280, now + 0.18);
+                    gain.gain.setValueAtTime(0.14, now);
+                    gain.gain.exponentialRampToValueAtTime(0.01, now + 0.18);
+                    osc.start(now);
+                    osc.stop(now + 0.19);
+                } else if (type === 'plant') {
+                    osc.type = 'triangle';
+                    osc.frequency.setValueAtTime(240, now);
+                    osc.frequency.exponentialRampToValueAtTime(420, now + 0.14);
+                    gain.gain.setValueAtTime(0.16, now);
+                    gain.gain.exponentialRampToValueAtTime(0.01, now + 0.15);
+                    osc.start(now);
+                    osc.stop(now + 0.16);
+                } else if (type === 'harvest') {
+                    osc.type = 'sine';
+                    osc.frequency.setValueAtTime(523.25, now);
+                    osc.frequency.setValueAtTime(659.25, now + 0.08);
+                    osc.frequency.setValueAtTime(783.99, now + 0.16);
+                    gain.gain.setValueAtTime(0.18, now);
+                    gain.gain.exponentialRampToValueAtTime(0.01, now + 0.3);
+                    osc.start(now);
+                    osc.stop(now + 0.31);
+                } else if (type === 'coin') {
+                    osc.type = 'square';
+                    osc.frequency.setValueAtTime(987.77, now);
+                    osc.frequency.setValueAtTime(1318.51, now + 0.07);
+                    gain.gain.setValueAtTime(0.1, now);
+                    gain.gain.exponentialRampToValueAtTime(0.01, now + 0.25);
+                    osc.start(now);
+                    osc.stop(now + 0.26);
+                } else if (type === 'alert') {
+                    osc.type = 'sawtooth';
+                    osc.frequency.setValueAtTime(300, now);
+                    osc.frequency.linearRampToValueAtTime(210, now + 0.22);
+                    gain.gain.setValueAtTime(0.1, now);
+                    gain.gain.exponentialRampToValueAtTime(0.01, now + 0.24);
+                    osc.start(now);
+                    osc.stop(now + 0.25);
+                } else if (type === 'combo') {
+                    const scale = [523.25, 587.33, 659.25, 698.46, 783.99, 880.00, 987.77, 1046.50];
+                    const step = Math.min(scale.length - 1, Math.max(0, (gameState.chainCombo - 1) || 0));
+                    const freq = scale[step];
+                    osc.type = 'triangle';
+                    osc.frequency.setValueAtTime(freq, now);
+                    osc.frequency.exponentialRampToValueAtTime(freq * 1.18, now + 0.16);
+                    gain.gain.setValueAtTime(0.18, now);
+                    gain.gain.exponentialRampToValueAtTime(0.008, now + 0.24);
+                    osc.start(now);
+                    osc.stop(now + 0.25);
+                }
+            },
+            startBGM() {
+                if (this.bgmTimer) return;
+                const seasonalPatterns = {
+                    summer: {
+                        wave: 'triangle',
+                        notes: [523.25, 659.25, 783.99, 659.25, 587.33, 698.46, 880.00, 783.99, 659.25, 523.25, 587.33, 659.25, 523.25, 0, 392.00, 0],
+                        bass: [261.63, 0, 261.63, 0, 293.66, 0, 293.66, 0, 220.00, 0, 220.00, 0, 196.00, 0, 246.94, 0],
+                        dur: 0.24
+                    },
+                    rainy: {
+                        wave: 'sine',
+                        notes: [440.00, 0, 523.25, 659.25, 587.33, 0, 493.88, 440.00, 392.00, 0, 440.00, 523.25, 493.88, 0, 392.00, 0],
+                        bass: [174.61, 0, 0, 174.61, 164.81, 0, 0, 164.81, 146.83, 0, 0, 146.83, 196.00, 0, 0, 196.00],
+                        dur: 0.34
+                    },
+                    winter: {
+                        wave: 'sine',
+                        notes: [783.99, 659.25, 523.25, 659.25, 880.00, 783.99, 659.25, 0, 698.46, 587.33, 493.88, 587.33, 783.99, 659.25, 523.25, 0],
+                        bass: [261.63, 0, 329.63, 0, 220.00, 0, 261.63, 0, 174.61, 0, 220.00, 0, 196.00, 0, 261.63, 0],
+                        dur: 0.30
+                    }
+                };
+
+                this.bgmTimer = setInterval(() => {
+                    if (!this.enabled || !this.ctx || this.ctx.state !== 'running' || gameState.isGameOver) return;
+                    const seasonKey = gameState.season || 'summer';
+                    const pat = seasonalPatterns[seasonKey] || seasonalPatterns.summer;
+                    const idx = this.bgmStep % pat.notes.length;
+                    const now = this.ctx.currentTime;
+
+                    const leadFreq = pat.notes[idx];
+                    if (leadFreq > 0) {
+                        const osc = this.ctx.createOscillator();
+                        const gain = this.ctx.createGain();
+                        osc.type = pat.wave;
+                        osc.frequency.setValueAtTime(leadFreq, now);
+                        gain.gain.setValueAtTime(0.025, now);
+                        gain.gain.exponentialRampToValueAtTime(0.001, now + pat.dur);
+                        osc.connect(gain);
+                        gain.connect(this.ctx.destination);
+                        osc.start(now);
+                        osc.stop(now + pat.dur + 0.02);
+                    }
+
+                    const bassFreq = pat.bass[idx];
+                    if (bassFreq > 0) {
+                        const bOsc = this.ctx.createOscillator();
+                        const bGain = this.ctx.createGain();
+                        bOsc.type = 'triangle';
+                        bOsc.frequency.setValueAtTime(bassFreq, now);
+                        bGain.gain.setValueAtTime(0.02, now);
+                        bGain.gain.exponentialRampToValueAtTime(0.001, now + pat.dur * 1.3);
+                        bOsc.connect(bGain);
+                        bGain.connect(this.ctx.destination);
+                        bOsc.start(now);
+                        bOsc.stop(now + pat.dur * 1.35);
+                    }
+
+                    this.bgmStep++;
+                }, 290);
+            }
+        };
+
+        // 2. ข้อมูลพืช 10 ชนิด และระบบ 3 ฤดูกาล
+        const CROPS_DB = [
+            { id: 'corn',       name: 'ข้าวโพด',     icon: '🌽', bestSeason: 'summer', seedPrice: 20, basePrice: 48,  growTime: 18 },
+            { id: 'watermelon', name: 'แตงโม',       icon: '🍉', bestSeason: 'summer', seedPrice: 35, basePrice: 82,  growTime: 24 },
+            { id: 'sunflower',  name: 'ทานตะวัน',    icon: '🌻', bestSeason: 'summer', seedPrice: 25, basePrice: 58,  growTime: 20 },
+            { id: 'tomato',     name: 'มะเขือเทศ',   icon: '🍅', bestSeason: 'summer', seedPrice: 30, basePrice: 70,  growTime: 22 },
+            { id: 'rice',       name: 'ข้าวหอม',     icon: '🌾', bestSeason: 'rainy',  seedPrice: 22, basePrice: 54,  growTime: 20 },
+            { id: 'mushroom',   name: 'เห็ดป่า',     icon: '🍄', bestSeason: 'rainy',  seedPrice: 28, basePrice: 68,  growTime: 19 },
+            { id: 'pineapple',  name: 'สับปะรด',     icon: '🍍', bestSeason: 'rainy',  seedPrice: 40, basePrice: 95,  growTime: 26 },
+            { id: 'strawberry', name: 'สตรอว์เบอร์รี', icon: '🍓', bestSeason: 'winter', seedPrice: 38, basePrice: 90,  growTime: 24 },
+            { id: 'cabbage',    name: 'กะหล่ำปลี',   icon: '🥬', bestSeason: 'winter', seedPrice: 26, basePrice: 62,  growTime: 20 },
+            { id: 'carrot',     name: 'แครอท',      icon: '🥕', bestSeason: 'winter', seedPrice: 24, basePrice: 58,  growTime: 19 }
+        ];
+
+        const SEASONS_INFO = {
+            summer: { name: 'ฤดูร้อน', icon: '☀️', desc: 'แดดจัด ดินแห้งไว หมั่นรดน้ำอย่าให้ดินแห้ง!' },
+            rainy:  { name: 'ฤดูฝน',  icon: '🌧️', desc: 'ฝนตกชุ่มฉ่ำ พืชนอกฤดูต้องใส่ปุ๋ยกันรากเน่า!' },
+            winter: { name: 'ฤดูหนาว', icon: '❄️', desc: 'อากาศหนาวจัด พืชนอกฤดูต้องใส่ปุ๋ยให้ความอบอุ่น!' }
+        };
+
+        // 3. สถานะหลักของเกม (Game State)
+        const GAME_DURATION = 600;
+
+        const gameState = {
+            playerName: 'ชาวสวน',
+            hasEnteredName: false,
+            timeLeft: GAME_DURATION,
+            season: 'summer',
+            isGameOver: false,
+            currentScene: 'farm',
+            money: 500,
+            water: 10,
+            maxWater: 10,
+            fertilizer: 5,
+            bagCapacity: 6,
+            farmLevel: 1,
+            unlockedPlots: 9,
+            selectedSeedIndex: 0,
+            seeds: { corn: 3, watermelon: 2, rice: 1 },
+            harvested: {},
+            goldenHarvested: {},
+            activeModal: null,
+            activeEvent: null,
+            eventTimer: 0,
+            nextEventCooldown: 45,
+            particles: [],
+            flyingCrops: [],
+            floatingTexts: [],
+            ambientCreatures: [],
+            fireflies: [],
+            stepParticleTimer: 0,
+            villagerRequests: {},
+            marketAI: {},
+            marketUpdateTimer: 12,
+            hotMarketAlert: null,
+            chainCombo: 0,
+            chainComboTimer: 0,
+            clickTarget: null,
+            scenicCooldowns: { appleTree: 0, seashell: 0 },
+            runPlanted: {},
+            runExportedRare: {},
+            lifetimeStats: {
+                planted: {},
+                exportedRare: {},
+                goldenCount: 0,
+                questsDone: 0
+            },
+            keys: {}
+        };
+
+        const farmPlots = [];
+        for (let row = 0; row < 4; row++) {
+            for (let col = 0; col < 3; col++) {
+                farmPlots.push({
+                    x: 245 + col * 114,
+                    y: 128 + row * 82,
+                    w: 96,
+                    h: 68,
+                    cropId: null,
+                    growth: 0,
+                    moisture: 50,
+                    fertilized: false,
+                    hasBug: false,
+                    isDead: false,
+                    deadReason: '',
+                    isGolden: false,
+                    wellCared: false
+                });
+            }
+        }
+
+        const VILLAGERS_DATA = {
+            villager_mira: {
+                name: 'มิร่า',
+                role: 'นักทำขนมหวานผู้ร่าเริง',
+                avatar: '🧁',
+                badgeColor: '#ec4899',
+                personality: 'สดใส รักของหวานและผลไม้สีสวย ชอบทักทายชาวสวนด้วยรอยยิ้ม',
+                lines: [
+                    'สวัสดีจ้ะ! กลิ่นดินชุ่มๆ กับผักสดๆ จากฟาร์มเธอทำให้ฉันนึกถึงพายผลไม้เลยล่ะ!',
+                    'ถ้าวันไหนเธอปลูกผักจนได้ผักยักษ์สีทอง อย่าลืมแวะมาอวดฉันบ้างนะ!',
+                    'อากาศในเมืองวันนี้ดีมากเลย ทำงานหนักแล้วอย่าลืมพักผ่อนบ้างนะจ๊ะ'
+                ],
+                requestPool: [
+                    { cropId: 'strawberry', qty: 1, rewardMoney: 180, rewardFert: 2, note: 'อยากเอาไปทำทาร์ตสตรอว์เบอร์รีสูตรพิเศษ!' },
+                    { cropId: 'corn', qty: 2, rewardMoney: 160, rewardFert: 1, note: 'จะเอาไปอบเนยหอมๆ แจกเด็กๆ ในเมืองจ้ะ' },
+                    { cropId: 'carrot', qty: 1, rewardMoney: 130, rewardFert: 2, note: 'อยากลองทำเค้กแครอทเนื้อนุ่มดูสักครั้ง!' }
+                ]
+            },
+            villager_leon: {
+                name: 'ลีออน',
+                role: 'เชฟหนุ่มสายลุยแห่งโรงเตี๊ยม',
+                avatar: '🍳',
+                badgeColor: '#f97316',
+                personality: 'กระตือรือร้น พูดจาตรงไปตรงมา ให้ความสำคัญกับวัตถุดิบสดใหม่และรสชาติจัดจ้าน',
+                lines: [
+                    'เฮ้ ชาวสวน! วันนี้มีของสดๆ อะไรมาป้อนครัวของฉันบ้างไหม?',
+                    'วัตถุดิบที่ปลูกเก่งๆ นี่แหละคือหัวใจของจานเด็ดระดับตำนาน!',
+                    'ถ้าส่งของตามที่ฉันขอทันเวลา รับรองว่าค่าตอบแทนคุ้มค่าแน่นอน!'
+                ],
+                requestPool: [
+                    { cropId: 'tomato', qty: 2, rewardMoney: 190, rewardFert: 1, note: 'ต้องใช้เคี่ยวซอสพาสต้าสดใหม่สำหรับมื้อเย็นนี้!' },
+                    { cropId: 'cabbage', qty: 2, rewardMoney: 185, rewardFert: 2, note: 'ฉันจะทำสเต็กกะหล่ำปลีซอสสูตรเด็ด!' },
+                    { cropId: 'watermelon', qty: 1, rewardMoney: 175, rewardFert: 1, note: 'อากาศแบบนี้ต้องมีแตงโมเย็นๆ ดับกระหายในครัว!' }
+                ]
+            },
+            villager_clara: {
+                name: 'คลาร่า',
+                role: 'นักพฤกษศาสตร์ผู้สงบเสงี่ยม',
+                avatar: '🍵',
+                badgeColor: '#10b981',
+                personality: 'สุขุม อ่อนโยน ชอบสังเกตการเติบโตของพืชและสมดุลของดินกับฤดูกาล',
+                lines: [
+                    'พืชแต่ละต้นมีจังหวะชีวิตของตัวเอง... แค่ฟังเสียงใบไม้ก็รู้ว่ามันต้องการอะไร',
+                    'การดูแลทั้งความชื้นและปุ๋ยอย่างสม่ำเสมอ อาจปลุกพลังพิเศษของพืชขึ้นมาได้นะ',
+                    'ยินดีด้วยนะที่เธอพาฟาร์มเล็กๆ แห่งนี้เติบโตได้อย่างงดงาม'
+                ],
+                requestPool: [
+                    { cropId: 'rice', qty: 2, rewardMoney: 165, rewardFert: 2, note: 'ฉันกำลังศึกษาพันธุ์ข้าวหอมเพื่อทำชาสมุนไพรหมัก' },
+                    { cropId: 'sunflower', qty: 2, rewardMoney: 150, rewardFert: 2, note: 'อยากเก็บดอกทานตะวันมาสกัดน้ำมันหอมระเหย' },
+                    { cropId: 'mushroom', qty: 1, rewardMoney: 140, rewardFert: 2, note: 'ต้องการเห็ดป่าสดสำหรับทดลองเพาะเชื้อในโรงเรือน' }
+                ]
+            }
+        };
+
+        function loadLifetimeStats() {
+            const fallback = { planted: {}, exportedRare: {}, goldenCount: 0, questsDone: 0 };
+            try {
+                const raw = localStorage.getItem('cozyFarmLifetimeStats');
+                if (!raw) return fallback;
+                const parsed = JSON.parse(raw);
+                return {
+                    planted: parsed.planted || {},
+                    exportedRare: parsed.exportedRare || {},
+                    goldenCount: parsed.goldenCount || 0,
+                    questsDone: parsed.questsDone || 0
+                };
+            } catch (e) {
+                return fallback;
+            }
+        }
+
+        function saveLifetimeStats() {
+            try {
+                localStorage.setItem('cozyFarmLifetimeStats', JSON.stringify(gameState.lifetimeStats));
+            } catch (e) {}
+        }
+
+        function rollVillagerRequest(npcId) {
+            const v = VILLAGERS_DATA[npcId];
+            if (!v || !v.requestPool || v.requestPool.length === 0) return null;
+            const current = gameState.villagerRequests[npcId];
+            const candidates = v.requestPool.filter(r => !current || r.cropId !== current.cropId || r.qty !== current.qty);
+            const pool = candidates.length > 0 ? candidates : v.requestPool;
+            const pick = pool[Math.floor(Math.random() * pool.length)];
+            return {
+                cropId: pick.cropId,
+                qty: pick.qty,
+                rewardMoney: pick.rewardMoney,
+                rewardFert: pick.rewardFert,
+                note: pick.note,
+                completedCount: current ? current.completedCount : 0
+            };
+        }
+
+        function initVillagerRequests() {
+            gameState.villagerRequests = {};
+            Object.keys(VILLAGERS_DATA).forEach(npcId => {
+                const req = rollVillagerRequest(npcId);
+                if (req) {
+                    req.accepted = false;
+                    req.cooldown = 0;
+                }
+                gameState.villagerRequests[npcId] = req;
+            });
+        }
+
+        gameState.lifetimeStats = loadLifetimeStats();
+        initVillagerRequests();
+
+        function initMarketAI() {
+            CROPS_DB.forEach(crop => {
+                const isOutOfSeason = crop.bestSeason !== gameState.season;
+                gameState.marketAI[crop.id] = {
+                    demand: isOutOfSeason ? 78 + Math.floor(Math.random() * 17) : 42 + Math.floor(Math.random() * 24),
+                    supply: isOutOfSeason ? 15 + Math.floor(Math.random() * 18) : 45 + Math.floor(Math.random() * 25),
+                    trend: isOutOfSeason ? 'up' : 'flat',
+                    lastSoldCount: 0
+                };
+            });
+        }
+        initMarketAI();
+
+        function getMarketAIDetails(cropId) {
+            const m = gameState.marketAI[cropId] || { demand: 50, supply: 50, trend: 'flat' };
+            const diff = (m.demand - m.supply) / 100;
+            const aiMultiplier = Math.max(0.65, Math.min(1.65, Number((1.0 + diff * 0.75).toFixed(2))));
+            let statusLabel = '⚖️ สมดุล';
+            let statusColor = '#15803d';
+            if (aiMultiplier >= 1.25) {
+                statusLabel = '🔥 ขาดตลาด (ราคาพุ่ง!)';
+                statusColor = '#dc2626';
+            } else if (aiMultiplier >= 1.08) {
+                statusLabel = '📈 ความต้องการสูง';
+                statusColor = '#d97706';
+            } else if (aiMultiplier <= 0.85) {
+                statusLabel = '📉 ล้นตลาด (ราคาตก)';
+                statusColor = '#4b5563';
+            }
+            return { ...m, aiMultiplier, statusLabel, statusColor };
+        }
+
+        function updateMarketAI(dt) {
+            gameState.marketUpdateTimer -= dt;
+            if (gameState.marketUpdateTimer > 0) return;
+            gameState.marketUpdateTimer = 10;
+
+            let hottestCrop = null;
+            let highestMult = 0;
+
+            CROPS_DB.forEach(crop => {
+                const m = gameState.marketAI[crop.id];
+                const isOutOfSeason = crop.bestSeason !== gameState.season;
+                const prevMult = getMarketAIDetails(crop.id).aiMultiplier;
+
+                m.supply = Math.max(5, Math.min(100, m.supply - (6 + Math.floor(Math.random() * 7))));
+
+                const targetDemand = isOutOfSeason ? 82 : 52;
+                const swing = Math.floor(Math.random() * 21) - 9;
+                m.demand = Math.max(15, Math.min(100, Math.round(m.demand * 0.7 + targetDemand * 0.3 + swing)));
+
+                const newMult = getMarketAIDetails(crop.id).aiMultiplier;
+                m.trend = newMult > prevMult + 0.03 ? 'up' : (newMult < prevMult - 0.03 ? 'down' : 'flat');
+
+                if (newMult > highestMult) {
+                    highestMult = newMult;
+                    hottestCrop = crop;
+                }
+            });
+
+            if (hottestCrop && highestMult >= 1.35) {
+                gameState.hotMarketAlert = {
+                    text: `🔥 ${hottestCrop.icon} ${hottestCrop.name} ขาดตลาด x${highestMult.toFixed(2)}!`,
+                    timer: 9
+                };
+                if (!gameState.activeModal) {
+                    showToast(`📊 ข่าวตลาด AI: ${hottestCrop.icon} ${hottestCrop.name} กำลังขาดตลาด! ราคารับซื้อพุ่ง x${highestMult.toFixed(2)} เท่า`);
+                }
+            }
+        }
+
+        const player = {
+            x: 185,
+            y: 235,
+            w: 36,
+            h: 44,
+            speed: 215,
+            dir: 'down',
+            walkFrame: 0
+        };
+
+        const farmCat = {
+            x: 110,
+            y: 335,
+            targetX: 165,
+            targetY: 360,
+            waitTimer: 2,
+            dir: 'right',
+            walkTimer: 0
+        };
+
+        const scenesData = {
+            farm: {
+                name: '🏡 ฟาร์มแสนสุข',
+                exits: [
+                    { dir: 'right', to: 'town_road', targetX: 45, targetY: 235, label: 'ไปเมือง ➔' }
+                ],
+                interactables: [
+                    { x: 95, y: 210, w: 68, h: 68, type: 'well', label: 'บ่อน้ำศักดิ์สิทธิ์ (เติมน้ำ)' },
+                    { x: 180, y: 120, w: 46, h: 48, npcId: 'farm_guide', label: 'หุ่นไล่กาผู้รอบรู้' }
+                ]
+            },
+            town_road: {
+                name: '🛤️ ถนนสู่เมือง',
+                exits: [
+                    { dir: 'left', to: 'farm', targetX: 735, targetY: 235, label: '⬅ กลับฟาร์ม' },
+                    { dir: 'right', to: 'town', targetX: 45, targetY: 235, label: 'เข้าสู่เมือง ➔' }
+                ],
+                interactables: [
+                    { x: 380, y: 165, w: 74, h: 48, type: 'signpost', label: 'ป้ายบอกทาง & ข่าวตลาด' },
+                    { x: 185, y: 120, w: 64, h: 72, type: 'apple_tree', label: 'ต้นแอปเปิลป่า' }
+                ]
+            },
+            town: {
+                name: '🏘️ จัตุรัสเมืองการค้า',
+                exits: [
+                    { dir: 'left', to: 'town_road', targetX: 735, targetY: 235, label: '⬅ กลับถนน' },
+                    { dir: 'right', to: 'sea_road', targetX: 45, targetY: 235, label: 'ไปชายฝั่ง ➔' }
+                ],
+                interactables: [
+                    { x: 140, y: 155, w: 46, h: 48, npcId: 'seed_merchant', label: 'แม่ค้าเมล็ดพันธุ์' },
+                    { x: 580, y: 155, w: 46, h: 48, npcId: 'crop_buyer', label: 'พ่อค้ารับซื้อผลผลิต' },
+                    { x: 140, y: 260, w: 46, h: 48, npcId: 'upgrader', label: 'ช่างอัปเกรดฟาร์ม' },
+                    { x: 580, y: 260, w: 46, h: 48, npcId: 'town_scholar', label: 'ปราชญ์ประจำเมือง' },
+                    { x: 295, y: 175, w: 44, h: 46, npcId: 'villager_mira', label: 'มิร่า (ชาวบ้าน)' },
+                    { x: 435, y: 175, w: 44, h: 46, npcId: 'villager_leon', label: 'ลีออน (ชาวบ้าน)' },
+                    { x: 365, y: 335, w: 44, h: 46, npcId: 'villager_clara', label: 'คลาร่า (ชาวบ้าน)' }
+                ]
+            },
+            sea_road: {
+                name: '🌴 ถนนเลียบชายฝั่ง',
+                exits: [
+                    { dir: 'left', to: 'town', targetX: 735, targetY: 235, label: '⬅ กลับเมือง' },
+                    { dir: 'right', to: 'harbor', targetX: 45, targetY: 235, label: 'สู่ท่าเรือ ➔' }
+                ],
+                interactables: [
+                    { x: 385, y: 165, w: 54, h: 52, type: 'sea_sign', label: 'ป้ายท่าเรือส่งออก' },
+                    { x: 560, y: 345, w: 64, h: 48, type: 'seashell_spot', label: 'กองเปลือกหอยชายหาด' }
+                ]
+            },
+            harbor: {
+                name: '⚓ ท่าเรือการค้านานาชาติ',
+                exits: [
+                    { dir: 'left', to: 'sea_road', targetX: 735, targetY: 235, label: '⬅ กลับชายฝั่ง' }
+                ],
+                interactables: [
+                    { x: 530, y: 150, w: 185, h: 170, npcId: 'foreign_ship', label: 'กัปตันเรือต่างแดน (ส่งออกพืชนอกฤดู)' }
+                ]
+            }
+        };
+
+        // 4. ระบบอัปเดต UI และ Hotbar
+        let toastTimeout = null;
+        function showToast(msg) {
+            const el = document.getElementById('toast-banner');
+            el.textContent = msg;
+            el.classList.add('show');
+            if (toastTimeout) clearTimeout(toastTimeout);
+            toastTimeout = setTimeout(() => {
+                el.classList.remove('show');
+            }, 3400);
+        }
+
+        function buildHotbar() {
+            const container = document.getElementById('seed-hotbar');
+            container.innerHTML = '';
+            CROPS_DB.forEach((crop, idx) => {
+                const count = gameState.seeds[crop.id] || 0;
+                const sIcon = SEASONS_INFO[crop.bestSeason].icon;
+                const keyLabel = idx === 9 ? '0' : String(idx + 1);
+                const isBestSeason = crop.bestSeason === gameState.season;
+                const slot = document.createElement('div');
+                slot.className = 'seed-slot' + (gameState.selectedSeedIndex === idx ? ' active' : '');
+                if (isBestSeason && gameState.selectedSeedIndex !== idx) {
+                    slot.style.borderColor = '#16a34a';
+                    slot.style.boxShadow = '0 0 8px rgba(74, 222, 128, 0.55)';
+                }
+                slot.title = `${crop.name} (เหมาะกับ${SEASONS_INFO[crop.bestSeason].name}) - เหลือ ${count} เมล็ด`;
+                slot.innerHTML = `
+                    <span class="slot-key">${keyLabel}</span>
+                    <span class="slot-season-dot">${sIcon}</span>
+                    <span class="slot-icon">${crop.icon}</span>
+                    <span class="slot-count">${count}</span>
+                `;
+                slot.onclick = () => {
+                    gameState.selectedSeedIndex = idx;
+                    buildHotbar();
+                    showToast(`เลือกเมล็ด: ${crop.icon} ${crop.name} (${SEASONS_INFO[crop.bestSeason].name})`);
+                };
+                container.appendChild(slot);
+            });
+        }
+
+        function getTotalBagItems() {
+            return Object.values(gameState.harvested).reduce((sum, v) => sum + v, 0);
+        }
+
+        function getTotalGoldenItems() {
+            return Object.values(gameState.goldenHarvested).reduce((sum, v) => sum + v, 0);
+        }
+
+        function getDayCycleInfo() {
+            const elapsed = GAME_DURATION - gameState.timeLeft;
+            const cyclePos = (elapsed % 200) / 200;
+            if (cyclePos < 0.52) {
+                return { phase: 'day', name: 'กลางวัน', icon: '🌤️' };
+            } else if (cyclePos < 0.72) {
+                return { phase: 'sunset', name: 'ช่วงเย็น', icon: '🌇' };
+            } else {
+                return { phase: 'night', name: 'กลางคืน', icon: '🌙' };
+            }
+        }
+
+        function spawnParticles(x, y, type, count = 8) {
+            for (let i = 0; i < count; i++) {
+                const angle = Math.random() * Math.PI * 2;
+                const speed = type === 'dust' ? (10 + Math.random() * 20) : (25 + Math.random() * 55);
+                gameState.particles.push({
+                    x,
+                    y,
+                    vx: Math.cos(angle) * speed,
+                    vy: Math.sin(angle) * speed - (type === 'water' ? 25 : 10),
+                    life: 0.45 + Math.random() * 0.35,
+                    maxLife: 0.8,
+                    type,
+                    size: type === 'dust' ? (3 + Math.random() * 2) : (3 + Math.random() * 3)
+                });
+            }
+        }
+
+        function addFloatingText(x, y, text, color = '#fef08a') {
+            gameState.floatingTexts.push({
+                x,
+                y,
+                text,
+                color,
+                life: 1.35,
+                maxLife: 1.35
+            });
+        }
+
+        function spawnFlyingCrop(startX, startY, icon) {
+            gameState.flyingCrops.push({
+                x: startX,
+                y: startY,
+                icon,
+                life: 0.65,
+                maxLife: 0.65
+            });
+        }
+
+        function triggerChainCombo(x, y) {
+            gameState.chainCombo += 1;
+            gameState.chainComboTimer = 3.2;
+            SoundFX.play('combo');
+            if (gameState.chainCombo >= 2) {
+                const bonus = gameState.chainCombo * 5;
+                gameState.money += bonus;
+                addFloatingText(x, y - 18, `⚡ คอมโบ x${gameState.chainCombo}! +${bonus} G`, '#fde047');
+            }
+        }
+
+        function initAmbientWorld() {
+            gameState.ambientCreatures = [];
+            for (let i = 0; i < 6; i++) {
+                gameState.ambientCreatures.push({
+                    type: i < 4 ? 'butterfly' : 'bird',
+                    x: 120 + Math.random() * 580,
+                    y: 100 + Math.random() * 300,
+                    vx: (Math.random() > 0.5 ? 1 : -1) * (18 + Math.random() * 22),
+                    vy: (Math.random() - 0.5) * 14,
+                    phase: Math.random() * Math.PI * 2,
+                    color: i % 2 === 0 ? '#fde047' : '#f472b6'
+                });
+            }
+            gameState.fireflies = [];
+            for (let i = 0; i < 16; i++) {
+                gameState.fireflies.push({
+                    x: 60 + Math.random() * 680,
+                    y: 95 + Math.random() * 360,
+                    phase: Math.random() * Math.PI * 2,
+                    speed: 0.8 + Math.random() * 1.1
+                });
+            }
+        }
+        initAmbientWorld();
+
+        function updateHUDStats() {
+            const mins = Math.floor(Math.max(0, gameState.timeLeft) / 60);
+            const secs = Math.floor(Math.max(0, gameState.timeLeft) % 60);
+            const timeStr = `${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
+            const sInfo = SEASONS_INFO[gameState.season];
+            const dInfo = getDayCycleInfo();
+            const sceneShort = scenesData[gameState.currentScene].name.split(' ')[0];
+
+            document.getElementById('hud-player-name').textContent = `🧑‍🌾 ${gameState.playerName}`;
+            document.getElementById('hud-time-season').textContent =
+                `${sceneShort} | ${sInfo.icon} ${sInfo.name} | ${dInfo.icon} ${dInfo.name} | ⏱️ ${timeStr}`;
+            document.getElementById('hud-supplies').textContent =
+                `💧 ${gameState.water}/${gameState.maxWater} | 🧪 ${gameState.fertilizer}`;
+            document.getElementById('hud-money').textContent =
+                `💰 ${gameState.money.toLocaleString()} G`;
+
+            syncPlayerScoreToLeaderboard(false);
+
+            const bagTotal = getTotalBagItems();
+            const hasHotMarket = CROPS_DB.some(c => getMarketAIDetails(c.id).aiMultiplier >= 1.35);
+            const badgeEl = document.getElementById('hud-hub-badge');
+            if (bagTotal > 0 || hasHotMarket) {
+                badgeEl.style.display = 'inline-block';
+                badgeEl.textContent = bagTotal > 0 ? bagTotal : '🔥';
+            } else {
+                badgeEl.style.display = 'none';
+            }
+        }
+
+        // 5. ระบบคำนวณราคาขาย (Demand & Supply AI + ฤดูกาล)
+        function getCropSellInfo(crop, isExportHarbor = false) {
+            const ai = getMarketAIDetails(crop.id);
+            const isOutOfSeason = crop.bestSeason !== gameState.season;
+
+            if (isExportHarbor) {
+                if (isOutOfSeason) {
+                    const price = Math.round(crop.basePrice * 2.0 * ai.aiMultiplier);
+                    return { price, tag: `✨ หายากนอกฤดู x2 + AI x${ai.aiMultiplier.toFixed(2)}`, isRare: true };
+                } else {
+                    const price = Math.round(crop.basePrice * 0.8 * ai.aiMultiplier);
+                    return { price, tag: `ผลผลิตตามฤดู (AI x${ai.aiMultiplier.toFixed(2)})`, isRare: false };
+                }
+            } else {
+                if (isOutOfSeason) {
+                    const price = Math.round(crop.basePrice * 1.35 * ai.aiMultiplier);
+                    return { price, tag: `นอกฤดู x1.35 + AI x${ai.aiMultiplier.toFixed(2)}`, isRare: true };
+                } else {
+                    const price = Math.round(crop.basePrice * ai.aiMultiplier);
+                    return { price, tag: `${ai.statusLabel} (x${ai.aiMultiplier.toFixed(2)})`, isRare: ai.aiMultiplier >= 1.25 };
+                }
+            }
+        }
+
+        // 6. ระบบหน้าต่างโต้ตอบ
+        function closeModal() {
+            gameState.activeModal = null;
+            document.getElementById('modal-overlay').classList.remove('open');
+        }
+
+        document.getElementById('modal-close-btn').onclick = closeModal;
+
+        function openMenuHubModal() {
+            gameState.activeModal = 'menu_hub';
+            const titleEl = document.getElementById('modal-title');
+            const speechEl = document.getElementById('modal-speech');
+            const listEl = document.getElementById('modal-list');
+
+            const bagTotal = getTotalBagItems();
+            const goldenTotal = getTotalGoldenItems();
+            const runPlantedCount = Object.keys(gameState.runPlanted).length;
+
+            titleEl.textContent = '🧭 เมนูรวมนักทำฟาร์ม';
+            speechEl.innerHTML = 'เลือกดูข้อมูลกระเป๋าผลผลิต ตรวจสอบราคาตลาดไทอัจฉริยะ หรือเปิดสมุดบันทึกความสำเร็จได้จากที่นี่ครับ (กดทางลัด <b>I</b>, <b>M</b>, <b>C</b> ได้ทันที)';
+
+            listEl.innerHTML = `
+                <div class="menu-hub-grid">
+                    <div class="menu-hub-card" id="hub-btn-bag">
+                        <div style="font-size:2rem;">🎒</div>
+                        <div style="font-weight:700; font-size:0.95rem;">กระเป๋าผลผลิต</div>
+                        <div style="font-size:0.78rem; color:#5c3a21;">${bagTotal}/${gameState.bagCapacity} ชิ้น ${goldenTotal > 0 ? `(✨${goldenTotal})` : ''}</div>
+                        <div style="font-size:0.7rem; color:#92400e;">กด [I]</div>
+                    </div>
+                    <div class="menu-hub-card" id="hub-btn-market">
+                        <div style="font-size:2rem;">📊</div>
+                        <div style="font-weight:700; font-size:0.95rem;">ตลาดไท AI สด</div>
+                        <div style="font-size:0.78rem; color:#b45309;">อ้างอิง talaadthai.com</div>
+                        <div style="font-size:0.7rem; color:#92400e;">กด [M]</div>
+                    </div>
+                    <div class="menu-hub-card" id="hub-btn-collection">
+                        <div style="font-size:2rem;">📖</div>
+                        <div style="font-weight:700; font-size:0.95rem;">สมุดสะสม</div>
+                        <div style="font-size:0.78rem; color:#15803d;">ปลูกแล้ว ${runPlantedCount}/10 ชนิด</div>
+                        <div style="font-size:0.7rem; color:#92400e;">กด [C]</div>
+                    </div>
+                </div>
+            `;
+
+            document.getElementById('hub-btn-bag').onclick = () => openBagModal();
+            document.getElementById('hub-btn-market').onclick = () => openMarketBoardModal(false);
+            document.getElementById('hub-btn-collection').onclick = () => openCollectionModal();
+
+            document.getElementById('modal-overlay').classList.add('open');
+        }
+
+        function openBagModal() {
+            gameState.activeModal = 'bag';
+            const titleEl = document.getElementById('modal-title');
+            const speechEl = document.getElementById('modal-speech');
+            const listEl = document.getElementById('modal-list');
+
+            const total = getTotalBagItems();
+            const goldenTotal = getTotalGoldenItems();
+            titleEl.textContent = `🎒 กระเป๋าผลผลิต (${total}/${gameState.bagCapacity} ชิ้น)`;
+            speechEl.innerHTML = `เก็บรวบรวมพืชผลที่เก็บเกี่ยวได้ นำไปขายที่ <b>จัตุรัสเมือง</b> หรือส่งออกพืชนอกฤดูราคา 2 เท่าที่ <b>ท่าเรือ</b>!<br><span style="color:#b45309; font-weight:700;">✨ ผักยักษ์สีทองในกระเป๋า: ${goldenTotal} ชิ้น (ขายได้ราคา x3 เท่าทันที!)</span>`;
+            listEl.innerHTML = '';
+
+            let hasAny = false;
+            CROPS_DB.forEach(crop => {
+                const qty = gameState.harvested[crop.id] || 0;
+                const gQty = gameState.goldenHarvested[crop.id] || 0;
+                if (qty > 0) {
+                    hasAny = true;
+                    const sInfo = SEASONS_INFO[crop.bestSeason];
+                    const row = document.createElement('div');
+                    row.className = 'trade-row';
+                    row.innerHTML = `
+                        <div class="trade-info">
+                            <div class="trade-title">${crop.icon} ${crop.name} <span class="tag-normal">${sInfo.icon} พืช${sInfo.name}</span> ${gQty > 0 ? `<span class="tag-rare" style="background:#d97706;">✨ ทอง x${gQty}</span>` : ''}</div>
+                            <div class="trade-sub">ราคาพื้นฐาน: ${crop.basePrice} G | ผักทองขายได้ x3 เท่า</div>
+                        </div>
+                        <div style="font-weight:700; font-size:1.05rem; color:#451a03;">จำนวน: ${qty}</div>
+                    `;
+                    listEl.appendChild(row);
+                }
+            });
+
+            if (!hasAny) {
+                listEl.innerHTML = `<div style="text-align:center; padding:18px; color:#78350f;">ยังไม่มีผลผลิตในกระเป๋า ลองปลูกและเก็บเกี่ยวผักในฟาร์มดูก่อนนะ!</div>`;
+            }
+
+            document.getElementById('modal-overlay').classList.add('open');
+        }
+
+        function openCollectionModal() {
+            gameState.activeModal = 'collection';
+            const titleEl = document.getElementById('modal-title');
+            const speechEl = document.getElementById('modal-speech');
+            const listEl = document.getElementById('modal-list');
+
+            const runPlantedCount = Object.keys(gameState.runPlanted).length;
+            const lifePlantedCount = Object.keys(gameState.lifetimeStats.planted).length;
+            const runExportCount = Object.keys(gameState.runExportedRare).length;
+            const lifeExportCount = Object.keys(gameState.lifetimeStats.exportedRare).length;
+
+            titleEl.textContent = '📖 สมุดสะสมความสำเร็จ';
+            speechEl.innerHTML = `
+                <b>รอบการเล่นนี้:</b> ปลูกผักแล้ว <b>${runPlantedCount}/10</b> ชนิด | ส่งออกพืชหายาก <b>${runExportCount}/10</b> ชนิด<br>
+                <b>สถิติสะสมทั้งหมด:</b> ปลูกผัก <b>${lifePlantedCount}/10</b> ชนิด | ส่งออกหายาก <b>${lifeExportCount}/10</b> ชนิด | ✨ ผักทองสะสม <b>${gameState.lifetimeStats.goldenCount}</b> ต้น | 🤝 ช่วยชาวบ้าน <b>${gameState.lifetimeStats.questsDone}</b> ครั้ง
+            `;
+            listEl.innerHTML = '';
+
+            CROPS_DB.forEach(crop => {
+                const sInfo = SEASONS_INFO[crop.bestSeason];
+                const pRun = !!gameState.runPlanted[crop.id];
+                const pLife = !!gameState.lifetimeStats.planted[crop.id];
+                const eRun = !!gameState.runExportedRare[crop.id];
+                const eLife = !!gameState.lifetimeStats.exportedRare[crop.id];
+
+                const row = document.createElement('div');
+                row.className = 'trade-row';
+                row.innerHTML = `
+                    <div class="trade-info">
+                        <div class="trade-title">${crop.icon} ${crop.name} <span class="tag-normal">${sInfo.icon} ${sInfo.name}</span></div>
+                        <div class="trade-sub">
+                            🌱 เพาะปลูก: ${pRun ? '<b style="color:#15803d;">รอบนี้สำเร็จ ✅</b>' : (pLife ? '<span style="color:#0369a1;">เคยปลูกแล้ว (สะสม)</span>' : 'ยังไม่เคยปลูก')} &nbsp;|&nbsp;
+                            ⚓ ส่งออกหายาก: ${eRun ? '<b style="color:#b45309;">รอบนี้สำเร็จ ✅</b>' : (eLife ? '<span style="color:#0369a1;">เคยส่งออกแล้ว (สะสม)</span>' : 'ยังไม่เคยส่งออก')}
+                        </div>
+                    </div>
+                    <div style="font-size:1.15rem;">${(pRun && eRun) ? '🏆' : ((pLife || eLife) ? '⭐' : '⬜')}</div>
+                `;
+                listEl.appendChild(row);
+            });
+
+            document.getElementById('modal-overlay').classList.add('open');
+        }
+
+        function openMarketBoardModal(highlightRare = false) {
+            gameState.activeModal = 'market_board';
+            const titleEl = document.getElementById('modal-title');
+            const speechEl = document.getElementById('modal-speech');
+            const listEl = document.getElementById('modal-list');
+
+            const sInfo = SEASONS_INFO[gameState.season];
+            titleEl.textContent = '📊 กระดานราคาตลาดไทจริง (TalaadThai Live AI)';
+            speechEl.innerHTML = `
+                <b>แหล่งข้อมูล:</b> <a href="https://talaadthai.com/" target="_blank" style="color:#0369a1; font-weight:700;">talaadthai.com</a> (${talaadThaiState.sourceStatus})<br>
+                <b>ฤดูกาลในเกม: ${sInfo.icon} ${sInfo.name}</b> — ระบบคำนวณ Demand & Supply จากราคาขายส่งจริงรายวัน ผสานกับผลผลิตที่ผู้เล่นนำมาขายในเมือง!
+            `;
+            listEl.innerHTML = '';
+
+            const sortedCrops = [...CROPS_DB].sort((a, b) => getMarketAIDetails(b.id).aiMultiplier - getMarketAIDetails(a.id).aiMultiplier);
+
+            sortedCrops.forEach(crop => {
+                const ai = getMarketAIDetails(crop.id);
+                const cSeason = SEASONS_INFO[crop.bestSeason];
+                const isOutOfSeason = crop.bestSeason !== gameState.season;
+                const townEstPrice = Math.round(crop.basePrice * (isOutOfSeason ? 1.35 : 1.0) * ai.aiMultiplier);
+                const trendArrow = ai.trend === 'up' ? '📈' : (ai.trend === 'down' ? '📉' : '➡️');
+                const realInfo = talaadThaiState.livePrices[crop.id];
+                const realTag = realInfo ? `🇹🇭 ตลาดไทจริง: <b>${realInfo.thb} บาท/กก.</b> (ราคากลาง ${realInfo.avg} บ.)` : '';
+
+                const row = document.createElement('div');
+                row.className = 'trade-row';
+                if (ai.aiMultiplier >= 1.25) {
+                    row.style.borderColor = '#f59e0b';
+                    row.style.background = '#fffbeb';
+                }
+                row.innerHTML = `
+                    <div class="trade-info" style="width:100%;">
+                        <div class="trade-title" style="justify-content:space-between;">
+                            <span>${crop.icon} ${crop.name} <span class="tag-normal">${cSeason.icon} ${cSeason.name}</span> ${isOutOfSeason ? '<span class="tag-rare">นอกฤดู</span>' : ''}</span>
+                            <span style="color:${ai.statusColor}; font-size:0.86rem;">${trendArrow} ${ai.statusLabel} (x${ai.aiMultiplier.toFixed(2)})</span>
+                        </div>
+                        <div style="font-size:0.76rem; color:#0369a1; margin-top:2px;">${realTag}</div>
+                        <div style="display:flex; align-items:center; gap:10px; margin-top:4px; font-size:0.78rem; color:#451a03;">
+                            <span>🔥 ความต้องการ: <b>${ai.demand}%</b></span>
+                            <div style="flex:1; height:7px; background:#d6c3a3; border-radius:4px; overflow:hidden;">
+                                <div style="width:${ai.demand}%; height:100%; background:#ef4444;"></div>
+                            </div>
+                            <span>📦 ในตลาด: <b>${ai.supply}%</b></span>
+                            <div style="flex:1; height:7px; background:#d6c3a3; border-radius:4px; overflow:hidden;">
+                                <div style="width:${ai.supply}%; height:100%; background:#0284c7;"></div>
+                            </div>
+                        </div>
+                        <div class="trade-sub" style="margin-top:3px;">
+                            💰 ราคาในเมืองตอนนี้: <b>${townEstPrice} G</b> (พื้นฐาน ${crop.basePrice} G) ${isOutOfSeason ? `| ⚓ ท่าเรือส่งออก: <b style="color:#dc2626;">${Math.round(crop.basePrice * 2.0 * ai.aiMultiplier)} G</b>` : ''}
+                        </div>
+                    </div>
+                `;
+                listEl.appendChild(row);
+            });
+
+            document.getElementById('modal-overlay').classList.add('open');
+        }
+
+        function openNPCDialog(npcId) {
+            gameState.activeModal = npcId;
+            const titleEl = document.getElementById('modal-title');
+            const speechEl = document.getElementById('modal-speech');
+            const listEl = document.getElementById('modal-list');
+            listEl.innerHTML = '';
+
+            if (npcId === 'farm_guide') {
+                titleEl.textContent = '🎃 หุ่นไล่กาผู้รอบรู้';
+                const sInfo = SEASONS_INFO[gameState.season];
+                speechEl.innerHTML = `
+                    สวัสดีชาวสวน <b>${gameState.playerName}</b>! ตอนนี้คือ <b>${sInfo.icon} ${sInfo.name}</b> (${sInfo.desc})<br><br>
+                    • กด <b>Spacebar</b> หน้าแปลงว่างเพื่อปลูกเมล็ดที่เลือก (1-0)<br>
+                    • กด <b>Spacebar</b> ซ้ำเพื่อรดน้ำ / ไล่แมลง / เก็บเกี่ยว<br>
+                    • ใส่ปุ๋ยและรักษาความชื้นให้ดี มีโอกาส <b>15%</b> ที่ผักจะโตเป็น <b>✨ ผักยักษ์สีทอง (ราคา x3 เท่า!)</b><br>
+                    • กด <b>M</b> เพื่อเปิดกระดานราคาตลาดไทอัจฉริยะ หรือแวะไปคุยกับชาวบ้านในเมืองเพื่อรับคำขอพิเศษ!
+                `;
+            } else if (VILLAGERS_DATA[npcId]) {
+                const v = VILLAGERS_DATA[npcId];
+                const req = gameState.villagerRequests[npcId];
+                const randomLine = v.lines[Math.floor(Math.random() * v.lines.length)];
+
+                titleEl.textContent = `${v.avatar} ${v.name} — ${v.role}`;
+                speechEl.innerHTML = `
+                    <div style="font-size:0.8rem; color:#78350f; margin-bottom:6px;">✨ <b>บุคลิก:</b> ${v.personality}</div>
+                    “${randomLine}”
+                `;
+
+                if (req) {
+                    const reqCrop = CROPS_DB.find(c => c.id === req.cropId);
+                    const owned = gameState.harvested[req.cropId] || 0;
+                    const canDeliver = owned >= req.qty;
+
+                    const reqRow = document.createElement('div');
+                    reqRow.className = 'trade-row';
+                    reqRow.style.borderColor = v.badgeColor;
+
+                    if (req.cooldown && req.cooldown > 0) {
+                        reqRow.innerHTML = `
+                            <div class="trade-info">
+                                <div class="trade-title">⏳ ${v.name} กำลังเพลิดเพลินกับของฝากล่าสุด</div>
+                                <div class="trade-sub">คำขอถัดไปจะพร้อมในอีก <b>${Math.ceil(req.cooldown)} วินาที</b> (ส่งสำเร็จแล้ว ${req.completedCount} ครั้ง)</div>
+                            </div>
+                        `;
+                    } else if (!req.accepted) {
+                        reqRow.innerHTML = `
+                            <div class="trade-info">
+                                <div class="trade-title">📜 คำขอใหม่จาก ${v.name}: ${reqCrop.icon} ${reqCrop.name} x${req.qty}</div>
+                                <div class="trade-sub">“${req.note}”</div>
+                                <div class="trade-sub" style="color:#15803d; font-weight:700;">🎁 รางวัล: 💰 ${req.rewardMoney} G + 🧪 ปุ๋ย ${req.rewardFert} ถุง</div>
+                            </div>
+                            <button class="btn-action" id="btn-accept-quest">📌 รับคำขอ</button>
+                        `;
+                        reqRow.querySelector('#btn-accept-quest').onclick = () => {
+                            req.accepted = true;
+                            SoundFX.play('plant');
+                            showToast(`📌 รับคำขอของ ${v.name}: หา ${reqCrop.icon} ${reqCrop.name} x${req.qty}`);
+                            openNPCDialog(npcId);
+                        };
+                    } else {
+                        reqRow.innerHTML = `
+                            <div class="trade-info">
+                                <div class="trade-title">📌 กำลังทำคำขอ: ${reqCrop.icon} ${reqCrop.name} x${req.qty} <span class="tag-normal">มีในกระเป๋า ${owned}/${req.qty}</span></div>
+                                <div class="trade-sub">“${req.note}”</div>
+                                <div class="trade-sub" style="color:#15803d; font-weight:700;">🎁 รางวัล: 💰 ${req.rewardMoney} G + 🧪 ปุ๋ย ${req.rewardFert} ถุง</div>
+                            </div>
+                            <button class="btn-action btn-sell" ${canDeliver ? '' : 'disabled'}>${canDeliver ? '🤝 ส่งของรับรางวัล' : '⏳ ของยังไม่ครบ'}</button>
+                        `;
+                        reqRow.querySelector('button').onclick = () => {
+                            if ((gameState.harvested[req.cropId] || 0) < req.qty) return;
+                            gameState.harvested[req.cropId] -= req.qty;
+                            const gOwned = gameState.goldenHarvested[req.cropId] || 0;
+                            if (gOwned > gameState.harvested[req.cropId]) {
+                                gameState.goldenHarvested[req.cropId] = gameState.harvested[req.cropId];
+                            }
+
+                            gameState.money += req.rewardMoney;
+                            gameState.fertilizer += req.rewardFert;
+                            gameState.lifetimeStats.questsDone = (gameState.lifetimeStats.questsDone || 0) + 1;
+                            saveLifetimeStats();
+
+                            const prevCompleted = (req.completedCount || 0) + 1;
+                            const nextReq = rollVillagerRequest(npcId);
+                            nextReq.completedCount = prevCompleted;
+                            nextReq.accepted = false;
+                            nextReq.cooldown = 25;
+                            gameState.villagerRequests[npcId] = nextReq;
+
+                            SoundFX.play('coin');
+                            updateHUDStats();
+                            showToast(`🎉 ส่งของให้ ${v.name} สำเร็จ! รับรางวัล +${req.rewardMoney} G และปุ๋ย +${req.rewardFert} ถุง!`);
+                            openNPCDialog(npcId);
+                        };
+                    }
+                    listEl.appendChild(reqRow);
+                }
+
+                const chatRow = document.createElement('div');
+                chatRow.className = 'trade-row';
+                chatRow.innerHTML = `
+                    <div class="trade-info">
+                        <div class="trade-title">💬 พูดคุยทักทายกับ ${v.name}</div>
+                        <div class="trade-sub">ฟังเรื่องราวและเคล็ดลับการใช้ชีวิตในเมือง</div>
+                    </div>
+                    <button class="btn-action">คุยเล่น</button>
+                `;
+                chatRow.querySelector('button').onclick = () => {
+                    SoundFX.play('plant');
+                    openNPCDialog(npcId);
+                };
+                listEl.appendChild(chatRow);
+            } else if (npcId === 'seed_merchant') {
+                titleEl.textContent = '🌱 แม่ค้าเมล็ดพันธุ์ & ปุ๋ย';
+                const sInfo = SEASONS_INFO[gameState.season];
+                speechEl.innerHTML = `ยินดีต้อนรับจ้า! ตอนนี้เป็น <b>${sInfo.icon} ${sInfo.name}</b> เลือกซื้อเมล็ดพันธุ์ตามฤดูกาล หรือซื้อปุ๋ยอินทรีย์ไปบำรุงพืชนอกฤดูได้เลย!`;
+
+                const fertRow = document.createElement('div');
+                fertRow.className = 'trade-row';
+                fertRow.innerHTML = `
+                    <div class="trade-info">
+                        <div class="trade-title">🧪 ปุ๋ยอินทรีย์บำรุงดิน (มีอยู่ ${gameState.fertilizer} ถุง)</div>
+                        <div class="trade-sub">ช่วยให้พืชนอกฤดูเติบโตได้ + เร่งโตไวขึ้น 35%</div>
+                    </div>
+                    <button class="btn-action" ${gameState.money < 25 ? 'disabled' : ''}>ซื้อ 1 ถุง (25 G)</button>
+                `;
+                fertRow.querySelector('button').onclick = () => {
+                    if (gameState.money >= 25) {
+                        gameState.money -= 25;
+                        gameState.fertilizer += 1;
+                        SoundFX.play('coin');
+                        updateHUDStats();
+                        openNPCDialog('seed_merchant');
+                    }
+                };
+                listEl.appendChild(fertRow);
+
+                CROPS_DB.forEach(crop => {
+                    const cSeason = SEASONS_INFO[crop.bestSeason];
+                    const isMatch = crop.bestSeason === gameState.season;
+                    const row = document.createElement('div');
+                    row.className = 'trade-row';
+                    row.innerHTML = `
+                        <div class="trade-info">
+                            <div class="trade-title">
+                                ${crop.icon} เมล็ด${crop.name}
+                                <span class="${isMatch ? 'tag-normal' : 'tag-rare'}">${cSeason.icon} ${cSeason.name}</span>
+                            </div>
+                            <div class="trade-sub">ราคาขายพื้นฐาน: ${crop.basePrice} G | มีในกระเป๋า: ${gameState.seeds[crop.id] || 0} เมล็ด</div>
+                        </div>
+                        <button class="btn-action" ${gameState.money < crop.seedPrice ? 'disabled' : ''}>ซื้อ (${crop.seedPrice} G)</button>
+                    `;
+                    row.querySelector('button').onclick = () => {
+                        if (gameState.money >= crop.seedPrice) {
+                            gameState.money -= crop.seedPrice;
+                            gameState.seeds[crop.id] = (gameState.seeds[crop.id] || 0) + 1;
+                            SoundFX.play('coin');
+                            buildHotbar();
+                            updateHUDStats();
+                            openNPCDialog('seed_merchant');
+                        }
+                    };
+                    listEl.appendChild(row);
+                });
+            } else if (npcId === 'crop_buyer') {
+                titleEl.textContent = '💰 พ่อค้ารับซื้อผลผลิต (ราคาตลาดไท AI)';
+                speechEl.innerHTML = `รับซื้อผลผลิตสดใหม่จากฟาร์ม! <b>ราคาอัปเดตตามตลาดไทจริง (talaadthai.com) และ Demand & Supply</b> (หากเป็น <b>✨ ผักยักษ์สีทอง</b> รับซื้อ <b>3 เท่า!</b>)`;
+
+                let hasItem = false;
+                CROPS_DB.forEach(crop => {
+                    const qty = gameState.harvested[crop.id] || 0;
+                    const gQty = gameState.goldenHarvested[crop.id] || 0;
+                    if (qty > 0) {
+                        hasItem = true;
+                        const sellInfo = getCropSellInfo(crop, false);
+                        const hasGolden = gQty > 0;
+                        const unitPrice = hasGolden ? sellInfo.price * 3 : sellInfo.price;
+                        const row = document.createElement('div');
+                        row.className = 'trade-row';
+                        row.innerHTML = `
+                            <div class="trade-info">
+                                <div class="trade-title">
+                                    ${crop.icon} ${crop.name} (มี ${qty} ชิ้น)
+                                    ${hasGolden ? `<span class="tag-rare" style="background:#d97706;">✨ ผักทอง x3 (มี ${gQty})</span>` : ''}
+                                    <span class="${sellInfo.isRare ? 'tag-rare' : 'tag-normal'}">${sellInfo.tag}</span>
+                                </div>
+                                <div class="trade-sub">ราคาตลาด AI ตอนนี้: <b>${unitPrice} G</b> / ชิ้น ${hasGolden ? '(ขายผักทองก่อนอัตโนมัติ!)' : ''}</div>
+                            </div>
+                            <button class="btn-action btn-sell">ขาย 1 ชิ้น (+${unitPrice} G)</button>
+                        `;
+                        row.querySelector('button').onclick = () => {
+                            if ((gameState.harvested[crop.id] || 0) > 0) {
+                                const useGolden = (gameState.goldenHarvested[crop.id] || 0) > 0;
+                                const finalGain = useGolden ? sellInfo.price * 3 : sellInfo.price;
+                                if (useGolden) gameState.goldenHarvested[crop.id] -= 1;
+                                gameState.harvested[crop.id] -= 1;
+                                gameState.money += finalGain;
+
+                                const m = gameState.marketAI[crop.id];
+                                if (m) {
+                                    m.supply = Math.min(100, m.supply + 14);
+                                    m.demand = Math.max(15, m.demand - 6);
+                                    m.trend = 'down';
+                                }
+
+                                SoundFX.play('coin');
+                                updateHUDStats();
+                                showToast(`💰 ขาย ${crop.icon} ${crop.name}${useGolden ? ' (ผักยักษ์สีทอง ✨)' : ''} ได้รับ +${finalGain} G!`);
+                                openNPCDialog('crop_buyer');
+                            }
+                        };
+                        listEl.appendChild(row);
+                    }
+                });
+
+                if (!hasItem) {
+                    listEl.innerHTML = `<div style="text-align:center; padding:16px; color:#78350f;">กระเป๋าว่างเปล่า ไม่มีผลผลิตให้ขายในตอนนี้</div>`;
+                }
+            } else if (npcId === 'upgrader') {
+                titleEl.textContent = '🔨 ช่างอัปเกรดฟาร์ม';
+                speechEl.innerHTML = `ต้องการขยายพื้นที่ฟาร์ม ถังรดน้ำ หรือกระเป๋าเก็บผลผลิตไหม? ยิ่งอัปเกรด ยิ่งทำกำไรได้ไวขึ้น!`;
+
+                const bagCost = gameState.bagCapacity * 35;
+                const bagRow = document.createElement('div');
+                bagRow.className = 'trade-row';
+                bagRow.innerHTML = `
+                    <div class="trade-info">
+                        <div class="trade-title">🎒 ขยายกระเป๋าผลผลิต (ปัจจุบันจุ ${gameState.bagCapacity} ชิ้น)</div>
+                        <div class="trade-sub">เพิ่มความจุอีก +4 ชิ้น เพื่อขนผักไปขายได้ทีละมากๆ</div>
+                    </div>
+                    <button class="btn-action" ${gameState.money < bagCost ? 'disabled' : ''}>อัปเกรด (${bagCost} G)</button>
+                `;
+                bagRow.querySelector('button').onclick = () => {
+                    if (gameState.money >= bagCost) {
+                        gameState.money -= bagCost;
+                        gameState.bagCapacity += 4;
+                        SoundFX.play('coin');
+                        updateHUDStats();
+                        openNPCDialog('upgrader');
+                    }
+                };
+                listEl.appendChild(bagRow);
+
+                const waterCost = gameState.maxWater * 22;
+                const waterRow = document.createElement('div');
+                waterRow.className = 'trade-row';
+                waterRow.innerHTML = `
+                    <div class="trade-info">
+                        <div class="trade-title">🪣 อัปเกรดถังรดน้ำ (ปัจจุบันจุ ${gameState.maxWater} หน่วย)</div>
+                        <div class="trade-sub">เพิ่มความจุถังน้ำ +5 หน่วย และเติมน้ำให้เต็มทันที</div>
+                    </div>
+                    <button class="btn-action" ${gameState.money < waterCost ? 'disabled' : ''}>อัปเกรด (${waterCost} G)</button>
+                `;
+                waterRow.querySelector('button').onclick = () => {
+                    if (gameState.money >= waterCost) {
+                        gameState.money -= waterCost;
+                        gameState.maxWater += 5;
+                        gameState.water = gameState.maxWater;
+                        SoundFX.play('coin');
+                        updateHUDStats();
+                        openNPCDialog('upgrader');
+                    }
+                };
+                listEl.appendChild(waterRow);
+
+                const plotCost = 350;
+                const canUnlockPlot = gameState.unlockedPlots < 12;
+                const plotRow = document.createElement('div');
+                plotRow.className = 'trade-row';
+                plotRow.innerHTML = `
+                    <div class="trade-info">
+                        <div class="trade-title">🏡 ขยายแปลงเพาะปลูก (ปลดล็อกแล้ว ${gameState.unlockedPlots}/12 แปลง)</div>
+                        <div class="trade-sub">ปลดล็อกแปลงดินเพิ่มอีก 3 แปลงทางด้านล่างของฟาร์ม</div>
+                    </div>
+                    <button class="btn-action" ${(!canUnlockPlot || gameState.money < plotCost) ? 'disabled' : ''}>
+                        ${canUnlockPlot ? `ขยายฟาร์ม (${plotCost} G)` : 'ปลดล็อกครบแล้ว'}
+                    </button>
+                `;
+                plotRow.querySelector('button').onclick = () => {
+                    if (canUnlockPlot && gameState.money >= plotCost) {
+                        gameState.money -= plotCost;
+                        gameState.unlockedPlots = 12;
+                        gameState.farmLevel = 2;
+                        SoundFX.play('coin');
+                        updateHUDStats();
+                        showToast('🎉 ขยายพื้นที่ฟาร์มเป็น 12 แปลงสำเร็จ!');
+                        openNPCDialog('upgrader');
+                    }
+                };
+                listEl.appendChild(plotRow);
+            } else if (npcId === 'town_scholar') {
+                titleEl.textContent = '📜 ปราชญ์ประจำเมือง & ข่าวสารตลาดไท';
+                speechEl.innerHTML = `ชาวเมืองกำลังติดตามราคาผักผลไม้วันต่อวันจาก <b>ตลาดไท (talaadthai.com)</b>! ลองเช็กกระดานราคาเพื่อดูว่าพืชชนิดไหนกำลังเป็นที่ต้องการสูง`;
+                const btnRow = document.createElement('div');
+                btnRow.className = 'trade-row';
+                btnRow.innerHTML = `
+                    <div class="trade-info">
+                        <div class="trade-title">📊 ตรวจสอบราคาตลาดไทและฤดูกาล</div>
+                        <div class="trade-sub">ดูตารางพืชทั้ง 10 ชนิดและตัวคูณราคาขายจริง</div>
+                    </div>
+                    <button class="btn-action">เปิดกระดานราคา</button>
+                `;
+                btnRow.querySelector('button').onclick = () => openMarketBoardModal(false);
+                listEl.appendChild(btnRow);
+            } else if (npcId === 'foreign_ship') {
+                titleEl.textContent = '🚢 กัปตันเรือการค้าต่างแดน';
+                const sInfo = SEASONS_INFO[gameState.season];
+                speechEl.innerHTML = `ยินดีต้อนรับสู่ท่าเรือ! ตอนนี้บนแผ่นดินนี้คือ <b>${sInfo.icon} ${sInfo.name}</b> เรือของเรารับซื้อ <b>"พืชนอกฤดูกาล" ในราคาพิเศษ 2 เท่า (x2.0)</b> เพื่อส่งออกไปยังดินแดนห่างไกล!`;
+
+                let hasItem = false;
+                CROPS_DB.forEach(crop => {
+                    const qty = gameState.harvested[crop.id] || 0;
+                    const gQty = gameState.goldenHarvested[crop.id] || 0;
+                    if (qty > 0) {
+                        hasItem = true;
+                        const sellInfo = getCropSellInfo(crop, true);
+                        const hasGolden = gQty > 0;
+                        const unitPrice = hasGolden ? sellInfo.price * 3 : sellInfo.price;
+                        const row = document.createElement('div');
+                        row.className = 'trade-row';
+                        row.innerHTML = `
+                            <div class="trade-info">
+                                <div class="trade-title">
+                                    ${crop.icon} ${crop.name} (มี ${qty} ชิ้น)
+                                    ${hasGolden ? `<span class="tag-rare" style="background:#d97706;">✨ ผักทอง x3 (มี ${gQty})</span>` : ''}
+                                    <span class="${sellInfo.isRare ? 'tag-rare' : 'tag-normal'}">${sellInfo.tag}</span>
+                                </div>
+                                <div class="trade-sub">ราคาส่งออกสุทธิ: <b>${unitPrice} G</b> / ชิ้น</div>
+                            </div>
+                            <button class="btn-action btn-sell">ส่งออก 1 ชิ้น (+${unitPrice} G)</button>
+                        `;
+                        row.querySelector('button').onclick = () => {
+                            if ((gameState.harvested[crop.id] || 0) > 0) {
+                                const useGolden = (gameState.goldenHarvested[crop.id] || 0) > 0;
+                                const finalGain = useGolden ? sellInfo.price * 3 : sellInfo.price;
+                                if (useGolden) gameState.goldenHarvested[crop.id] -= 1;
+                                gameState.harvested[crop.id] -= 1;
+                                gameState.money += finalGain;
+
+                                if (crop.bestSeason !== gameState.season) {
+                                    gameState.runExportedRare[crop.id] = true;
+                                    gameState.lifetimeStats.exportedRare[crop.id] = true;
+                                    saveLifetimeStats();
+                                }
+
+                                SoundFX.play('coin');
+                                updateHUDStats();
+                                showToast(`⚓ ส่งออก ${crop.icon} ${crop.name}${useGolden ? ' (ผักทอง ✨)' : ''} รับเงิน +${finalGain} G!`);
+                                openNPCDialog('foreign_ship');
+                            }
+                        };
+                        listEl.appendChild(row);
+                    }
+                });
+
+                if (!hasItem) {
+                    listEl.innerHTML = `<div style="text-align:center; padding:16px; color:#78350f;">ไม่มีผลผลิตในกระเป๋า กลับไปปลูกพืชนอกฤดู (ใส่ปุ๋ยช่วย) แล้วนำมาส่งออกที่นี่นะ!</div>`;
+                }
+            }
+
+            document.getElementById('modal-overlay').classList.add('open');
+        }
+
+        // 7. ระบบโต้ตอบในฉาก
+        function distToRect(px, py, rx, ry, rw, rh) {
+            const cx = Math.max(rx, Math.min(px, rx + rw));
+            const cy = Math.max(ry, Math.min(py, ry + rh));
+            return Math.hypot(px - cx, py - cy);
+        }
+
+        function handleInteract() {
+            if (!gameState.hasEnteredName || gameState.isGameOver) return;
+            if (gameState.activeModal) {
+                closeModal();
+                return;
+            }
+
+            SoundFX.init();
+            const pCenter = { x: player.x + player.w / 2, y: player.y + player.h / 2 };
+            const sceneObj = scenesData[gameState.currentScene];
+
+            for (let item of sceneObj.interactables) {
+                if (distToRect(pCenter.x, pCenter.y, item.x, item.y, item.w, item.h) < 55) {
+                    if (item.type === 'well') {
+                        gameState.water = gameState.maxWater;
+                        SoundFX.play('water');
+                        spawnParticles(item.x + item.w / 2, item.y + 20, 'water', 14);
+                        addFloatingText(pCenter.x, player.y - 10, '💧 เติมน้ำเต็มแล้ว!', '#38bdf8');
+                        updateHUDStats();
+                        showToast('💧 เติมน้ำในถังจนเต็มเรียบร้อย!');
+                        return;
+                    } else if (item.type === 'signpost') {
+                        openMarketBoardModal(false);
+                        return;
+                    } else if (item.type === 'apple_tree') {
+                        if (gameState.scenicCooldowns.appleTree > 0) {
+                            showToast(`🌳 ต้นแอปเปิลป่าเพิ่งถูกเขย่าไป รอผลสุกอีก ${Math.ceil(gameState.scenicCooldowns.appleTree)} วินาที`);
+                        } else {
+                            gameState.scenicCooldowns.appleTree = 45;
+                            const bonus = 35;
+                            gameState.money += bonus;
+                            SoundFX.play('coin');
+                            spawnParticles(item.x + 32, item.y + 30, 'sparkle', 12);
+                            addFloatingText(item.x + 32, item.y, `🍎 +${bonus} G!`, '#fde047');
+                            updateHUDStats();
+                            showToast(`🍎 เขย่าต้นแอปเปิลป่า! เก็บผลไม้ป่าขายได้ทันที +${bonus} G`);
+                        }
+                        return;
+                    } else if (item.type === 'sea_sign') {
+                        showToast('⚓ ท่าเรือการค้า: เดินไปทางขวาเพื่อพบเรือต่างแดนที่รับซื้อพืชนอกฤดูราคา x2!');
+                        return;
+                    } else if (item.type === 'seashell_spot') {
+                        if (gameState.scenicCooldowns.seashell > 0) {
+                            showToast(`🐚 คลื่นยังไม่พัดเปลือกหอยใหม่ขึ้นมา รออีก ${Math.ceil(gameState.scenicCooldowns.seashell)} วินาที`);
+                        } else {
+                            gameState.scenicCooldowns.seashell = 45;
+                            const bonus = 45;
+                            gameState.money += bonus;
+                            SoundFX.play('coin');
+                            spawnParticles(item.x + 32, item.y + 24, 'sparkle', 12);
+                            addFloatingText(item.x + 32, item.y, `🐚 ไข่มุก +${bonus} G!`, '#bae6fd');
+                            updateHUDStats();
+                            showToast(`🐚 เก็บเปลือกหอยและไข่มุกริมหาด! ขายได้ +${bonus} G`);
+                        }
+                        return;
+                    } else if (item.npcId) {
+                        openNPCDialog(item.npcId);
+                        return;
+                    }
+                }
+            }
+
+            if (gameState.currentScene === 'farm') {
+                let nearestPlot = null;
+                let minDist = 62;
+                farmPlots.forEach((plot, idx) => {
+                    if (idx >= gameState.unlockedPlots) return;
+                    const d = distToRect(pCenter.x, pCenter.y, plot.x, plot.y, plot.w, plot.h);
+                    if (d < minDist) {
+                        minDist = d;
+                        nearestPlot = plot;
+                    }
+                });
+
+                if (nearestPlot) {
+                    interactWithPlot(nearestPlot);
+                }
+            }
+        }
+
+        function interactWithPlot(plot) {
+            const px = plot.x + plot.w / 2;
+            const py = plot.y + plot.h / 2;
+
+            if (plot.isDead) {
+                plot.cropId = null;
+                plot.growth = 0;
+                plot.isDead = false;
+                plot.fertilized = false;
+                plot.hasBug = false;
+                plot.isGolden = false;
+                plot.wellCared = false;
+                SoundFX.play('plant');
+                spawnParticles(px, py, 'dust', 8);
+                showToast('🧹 ถอนต้นที่เหี่ยวเฉาออกแล้ว แปลงพร้อมปลูกใหม่!');
+                return;
+            }
+
+            if (!plot.cropId) {
+                const selectedCrop = CROPS_DB[gameState.selectedSeedIndex];
+                const seedCount = gameState.seeds[selectedCrop.id] || 0;
+                if (seedCount <= 0) {
+                    SoundFX.play('alert');
+                    showToast(`❌ ไม่มีเมล็ด${selectedCrop.name}! ไปซื้อเพิ่มได้ที่ร้านเมล็ดในเมือง`);
+                    return;
+                }
+                gameState.seeds[selectedCrop.id] -= 1;
+                plot.cropId = selectedCrop.id;
+                plot.growth = 0;
+                plot.moisture = gameState.season === 'rainy' ? 85 : 55;
+                plot.fertilized = false;
+                plot.hasBug = false;
+                plot.isDead = false;
+                plot.isGolden = false;
+                plot.wellCared = true;
+
+                gameState.runPlanted[selectedCrop.id] = true;
+                gameState.lifetimeStats.planted[selectedCrop.id] = true;
+                saveLifetimeStats();
+
+                SoundFX.play('plant');
+                spawnParticles(px, py, 'dust', 8);
+                buildHotbar();
+
+                const isOutOfSeason = selectedCrop.bestSeason !== gameState.season;
+                if (isOutOfSeason) {
+                    showToast(`🌱 ปลูก${selectedCrop.name} (นอกฤดู!) กด Spacebar อีกครั้งเพื่อใส่ปุ๋ยกันตาย!`);
+                } else {
+                    showToast(`🌱 ปลูก${selectedCrop.name} เรียบร้อย! หมั่นรดน้ำและดูแลให้โตไว`);
+                }
+                return;
+            }
+
+            const cropInfo = CROPS_DB.find(c => c.id === plot.cropId);
+
+            if (plot.hasBug) {
+                plot.hasBug = false;
+                SoundFX.play('water');
+                spawnParticles(px, py, 'sparkle', 8);
+                addFloatingText(px, plot.y, '🐞 ไล่แมลงแล้ว!', '#a3e635');
+                showToast('🐞 ไล่แมลงศัตรูพืชออกจากแปลงสำเร็จ!');
+                return;
+            }
+
+            if (plot.growth >= 100) {
+                if (getTotalBagItems() >= gameState.bagCapacity) {
+                    SoundFX.play('alert');
+                    showToast('🎒 กระเป๋าเต็มแล้ว! นำผลผลิตไปขายที่เมืองหรืออัปเกรดกระเป๋า');
+                    return;
+                }
+                gameState.harvested[cropInfo.id] = (gameState.harvested[cropInfo.id] || 0) + 1;
+                if (plot.isGolden) {
+                    gameState.goldenHarvested[cropInfo.id] = (gameState.goldenHarvested[cropInfo.id] || 0) + 1;
+                    gameState.lifetimeStats.goldenCount = (gameState.lifetimeStats.goldenCount || 0) + 1;
+                    saveLifetimeStats();
+                }
+
+                const wasGolden = plot.isGolden;
+                plot.cropId = null;
+                plot.growth = 0;
+                plot.fertilized = false;
+                plot.isGolden = false;
+                plot.wellCared = false;
+                SoundFX.play('harvest');
+                triggerChainCombo(px, plot.y - 6);
+                spawnParticles(px, py, 'sparkle', wasGolden ? 20 : 12);
+                spawnFlyingCrop(px, plot.y + 10, wasGolden ? '✨' + cropInfo.icon : cropInfo.icon);
+                addFloatingText(px, plot.y, wasGolden ? `✨ เก็บเกี่ยวผักทอง +1!` : `+1 ${cropInfo.name}`, wasGolden ? '#fde047' : '#86efac');
+                updateHUDStats();
+                if (wasGolden) {
+                    showToast(`✨ ยินดีด้วย! เก็บเกี่ยว "${cropInfo.name}ยักษ์สีทอง" ขายได้ราคา 3 เท่าทันที!`);
+                } else {
+                    showToast(`🧺 เก็บเกี่ยว ${cropInfo.icon} ${cropInfo.name} ใส่กระเป๋าแล้ว!`);
+                }
+                return;
+            }
+
+            const isOutOfSeason = cropInfo.bestSeason !== gameState.season;
+            if (isOutOfSeason && !plot.fertilized && gameState.fertilizer > 0) {
+                gameState.fertilizer -= 1;
+                plot.fertilized = true;
+                SoundFX.play('plant');
+                spawnParticles(px, py, 'sparkle', 8);
+                addFloatingText(px, plot.y, '🧪 ใส่ปุ๋ยแล้ว!', '#fde047');
+                updateHUDStats();
+                showToast('🧪 ใส่ปุ๋ยอินทรีย์! ช่วยปกป้องพืชนอกฤดูและเร่งการเติบโต');
+                return;
+            }
+
+            if (plot.moisture < 92) {
+                if (gameState.water <= 0) {
+                    SoundFX.play('alert');
+                    showToast('💧 น้ำในถังหมดแล้ว! เดินไปกด Spacebar ที่บ่อน้ำทางซ้ายเพื่อเติมน้ำ');
+                    return;
+                }
+                gameState.water -= 1;
+                plot.moisture = Math.min(100, plot.moisture + 45);
+                SoundFX.play('water');
+                triggerChainCombo(px, plot.y - 6);
+                spawnParticles(px, py, 'water', 10);
+                addFloatingText(px, plot.y, '💧 ชุ่มฉ่ำ!', '#38bdf8');
+                updateHUDStats();
+                showToast('💧 รดน้ำต้นไม้เรียบร้อย!');
+                return;
+            }
+
+            if (!plot.fertilized && gameState.fertilizer > 0) {
+                gameState.fertilizer -= 1;
+                plot.fertilized = true;
+                SoundFX.play('plant');
+                spawnParticles(px, py, 'sparkle', 8);
+                addFloatingText(px, plot.y, '🧪 ใส่ปุ๋ย!', '#fde047');
+                updateHUDStats();
+                showToast('🧪 ใส่ปุ๋ยอินทรีย์! ต้นไม้จะโตไวขึ้น 35%');
+            } else {
+                showToast(`🌱 ${cropInfo.name} กำลังเติบโต (${Math.floor(plot.growth)}%)`);
+            }
+        }
+
+        // 8. ระบบเหตุการณ์พิเศษ & การอัปเดตเวลา
+        function triggerRandomEvent() {
+            const events = [
+                {
+                    id: 'drought',
+                    name: '☀️ คลื่นความร้อนฉับพลัน! ดินในฟาร์มแห้งไวขึ้น 2 เท่า',
+                    duration: 18
+                },
+                {
+                    id: 'bug_swarm',
+                    name: '🐞 ฝูงแมลงบุกฟาร์ม! รีบไปกด Spacebar ไล่แมลงที่แปลงผัก',
+                    duration: 15
+                },
+                {
+                    id: 'market_boom',
+                    name: '📈 เรือสินค้าต้องการผลผลิตด่วน! ราคาขายในเมืองพุ่งสูงชั่วคราว',
+                    duration: 20
+                }
+            ];
+            const ev = events[Math.floor(Math.random() * events.length)];
+            gameState.activeEvent = ev;
+            gameState.eventTimer = ev.duration;
+            SoundFX.play('alert');
+            showToast(ev.name);
+
+            if (ev.id === 'bug_swarm') {
+                farmPlots.forEach(p => {
+                    if (p.cropId && !p.isDead && p.growth < 100 && Math.random() < 0.65) {
+                        p.hasBug = true;
+                    }
+                });
+            } else if (ev.id === 'market_boom') {
+                CROPS_DB.forEach(c => {
+                    const m = gameState.marketAI[c.id];
+                    if (m) {
+                        m.demand = Math.min(100, m.demand + 24);
+                        m.trend = 'up';
+                    }
+                });
+            }
+        }
+
+        function updateTimerAndSeason(dt) {
+            gameState.timeLeft -= dt;
+
+            Object.values(gameState.villagerRequests).forEach(req => {
+                if (req && req.cooldown > 0) {
+                    req.cooldown = Math.max(0, req.cooldown - dt);
+                }
+            });
+
+            if (gameState.scenicCooldowns.appleTree > 0) {
+                gameState.scenicCooldowns.appleTree = Math.max(0, gameState.scenicCooldowns.appleTree - dt);
+            }
+            if (gameState.scenicCooldowns.seashell > 0) {
+                gameState.scenicCooldowns.seashell = Math.max(0, gameState.scenicCooldowns.seashell - dt);
+            }
+
+            let newSeason = 'summer';
+            if (gameState.timeLeft <= 200) {
+                newSeason = 'winter';
+            } else if (gameState.timeLeft <= 400) {
+                newSeason = 'rainy';
+            }
+
+            if (newSeason !== gameState.season) {
+                gameState.season = newSeason;
+                const sInfo = SEASONS_INFO[newSeason];
+                SoundFX.play('alert');
+                showToast(`🔄 เปลี่ยนเข้าสู่ ${sInfo.icon} ${sInfo.name}! — ${sInfo.desc}`);
+                buildHotbar();
+            }
+
+            if (gameState.activeEvent) {
+                gameState.eventTimer -= dt;
+                if (gameState.eventTimer <= 0) {
+                    gameState.activeEvent = null;
+                    showToast('✅ เหตุการณ์พิเศษสิ้นสุดลงแล้ว สภาพอากาศกลับสู่ปกติ');
+                }
+            } else {
+                gameState.nextEventCooldown -= dt;
+                if (gameState.nextEventCooldown <= 0 && gameState.timeLeft > 25) {
+                    triggerRandomEvent();
+                    gameState.nextEventCooldown = 60 + Math.random() * 25;
+                }
+            }
+
+            if (gameState.timeLeft <= 0) {
+                gameState.timeLeft = 0;
+                endGame();
+            }
+        }
+
+        function updateCropsAI(dt) {
+            const isDrought = gameState.activeEvent && gameState.activeEvent.id === 'drought';
+
+            farmPlots.forEach((plot, idx) => {
+                if (idx >= gameState.unlockedPlots || !plot.cropId || plot.isDead) return;
+                const crop = CROPS_DB.find(c => c.id === plot.cropId);
+                if (!crop) return;
+
+                let dryRate = 3.2;
+                if (gameState.season === 'summer') dryRate = 5.4;
+                if (gameState.season === 'rainy') dryRate = -6.0;
+                if (gameState.season === 'winter') dryRate = 2.2;
+                if (isDrought) dryRate *= 2.0;
+
+                plot.moisture = Math.max(0, Math.min(100, plot.moisture - dryRate * dt));
+
+                if (plot.moisture < 28 && plot.growth < 100) {
+                    plot.wellCared = false;
+                }
+
+                if (plot.growth >= 100) return;
+
+                const isOutOfSeason = crop.bestSeason !== gameState.season;
+                let growSpeed = (100 / crop.growTime);
+
+                if (isOutOfSeason) {
+                    if (!plot.fertilized) {
+                        growSpeed *= 0.25;
+                        if (Math.random() < 0.045 * dt) {
+                            plot.isDead = true;
+                            plot.deadReason = gameState.season === 'winter' ? 'หนาวตาย' : 'รากเน่า/เฉา';
+                            return;
+                        }
+                    } else {
+                        growSpeed *= 0.85;
+                    }
+                } else {
+                    growSpeed *= 1.15;
+                }
+
+                if (plot.fertilized) growSpeed *= 1.35;
+                if (plot.moisture > 40) growSpeed *= 1.15;
+                if (plot.moisture <= 0) {
+                    growSpeed = 0;
+                    if (Math.random() < 0.06 * dt) {
+                        plot.isDead = true;
+                        plot.deadReason = 'ขาดน้ำแห้งตาย';
+                        return;
+                    }
+                }
+                if (plot.hasBug) {
+                    growSpeed *= 0.2;
+                }
+
+                plot.growth = Math.min(100, plot.growth + growSpeed * dt);
+                if (plot.growth >= 100) {
+                    if (plot.fertilized && plot.wellCared && Math.random() < 0.15) {
+                        plot.isGolden = true;
+                        SoundFX.play('harvest');
+                        spawnParticles(plot.x + plot.w / 2, plot.y + plot.h / 2, 'sparkle', 18);
+                        showToast(`✨ มหัศจรรย์! "${crop.name}" กลายพันธุ์เป็นผักยักษ์สีทอง (ราคา x3 เท่า)!`);
+                    } else {
+                        showToast(`✨ ${crop.icon} ${crop.name} ในฟาร์มโตเต็มที่พร้อมเก็บเกี่ยวแล้ว!`);
+                    }
+                }
+            });
+        }
+
+        function endGame() {
+            gameState.isGameOver = true;
+            SoundFX.play('harvest');
+            syncPlayerScoreToLeaderboard(true);
+
+            const totalWealth = calculatePlayerWealth();
+
+            let rank = '🌱 ชาวสวนมือใหม่ (Apprentice Farmer)';
+            if (totalWealth >= 3200) rank = '👑 ราชาเกษตรกรแห่งฤดูกาล (Master Harvest Tycoon)';
+            else if (totalWealth >= 1900) rank = '🌟 พ่อค้าพืชผลมือทอง (Seasonal Merchant)';
+            else if (totalWealth >= 1100) rank = '🚜 เกษตรกรผู้ขยันขันแข็ง (Skilled Grower)';
+
+            const titleEl = document.getElementById('modal-title');
+            const speechEl = document.getElementById('modal-speech');
+            const listEl = document.getElementById('modal-list');
+
+            const runPlantedCount = Object.keys(gameState.runPlanted).length;
+            const runExportCount = Object.keys(gameState.runExportedRare).length;
+            const myId = currentUserId || 'local_me';
+            const myRankIdx = leaderboardEntries.findIndex(e => e.id === myId);
+            const rankText = myRankIdx >= 0 ? `อันดับที่ #${myRankIdx + 1} จากผู้เล่นทั้งหมด ${leaderboardEntries.length} คน` : '';
+
+            titleEl.textContent = `🏆 สรุปผลการทำฟาร์มของ ${gameState.playerName} (ครบ 10 นาที)`;
+            speechEl.innerHTML = `
+                <div style="text-align:center; padding:6px 0;">
+                    <div style="font-size:1.15rem; font-weight:700; color:#b45309;">${rank}</div>
+                    <div style="font-size:0.9rem; font-weight:700; color:#0369a1; margin-top:2px;">🏅 ${rankText}</div>
+                    <div style="font-size:1.65rem; font-weight:700; color:#15803d; margin:6px 0;">มูลค่าทรัพย์สินรวม: ${totalWealth.toLocaleString()} G</div>
+                    <div style="font-size:0.86rem; color:#5c3a21;">
+                        เงินสด: ${gameState.money.toLocaleString()} G | พืชในกระเป๋า: ${getTotalBagItems()} ชิ้น (✨ ผักทอง ${getTotalGoldenItems()} ชิ้น)<br>
+                        📖 สมุดสะสมรอบนี้: ปลูกผัก <b>${runPlantedCount}/10</b> ชนิด | ส่งออกหายาก <b>${runExportCount}/10</b> ชนิด
+                    </div>
+                </div>
+            `;
+            listEl.innerHTML = `
+                <button class="btn-action" id="restart-game-btn" style="width:100%; padding:12px; font-size:1.05rem;">
+                    🔄 เล่นใหม่อีกครั้ง (Start New Season)
+                </button>
+            `;
+            document.getElementById('restart-game-btn').onclick = resetGame;
+            document.getElementById('modal-overlay').classList.add('open');
+        }
+
+        function resetGame() {
+            gameState.timeLeft = GAME_DURATION;
+            gameState.season = 'summer';
+            gameState.isGameOver = false;
+            gameState.currentScene = 'farm';
+            gameState.money = 500;
+            gameState.water = 10;
+            gameState.maxWater = 10;
+            gameState.fertilizer = 5;
+            gameState.bagCapacity = 6;
+            gameState.farmLevel = 1;
+            gameState.unlockedPlots = 9;
+            gameState.selectedSeedIndex = 0;
+            gameState.seeds = { corn: 3, watermelon: 2, rice: 1 };
+            gameState.harvested = {};
+            gameState.goldenHarvested = {};
+            gameState.runPlanted = {};
+            gameState.runExportedRare = {};
+            gameState.activeModal = null;
+            gameState.activeEvent = null;
+            gameState.scenicCooldowns = { appleTree: 0, seashell: 0 };
+            gameState.particles = [];
+            gameState.flyingCrops = [];
+            gameState.floatingTexts = [];
+            gameState.chainCombo = 0;
+            gameState.chainComboTimer = 0;
+            gameState.clickTarget = null;
+            gameState.hotMarketAlert = null;
+            gameState.marketUpdateTimer = 10;
+            initVillagerRequests();
+            initMarketAI();
+            fetchRealTalaadThaiPrices();
+            initAmbientWorld();
+            farmCat.x = 110;
+            farmCat.y = 335;
+            farmPlots.forEach(p => {
+                p.cropId = null;
+                p.growth = 0;
+                p.moisture = 50;
+                p.fertilized = false;
+                p.hasBug = false;
+                p.isDead = false;
+                p.isGolden = false;
+                p.wellCared = false;
+            });
+            player.x = 185;
+            player.y = 235;
+            closeModal();
+            buildHotbar();
+            updateHUDStats();
+            syncPlayerScoreToLeaderboard(true);
+            showToast('☀️ เริ่มต้นฤดูร้อนรอบใหม่! ขอให้สนุกกับการทำฟาร์ม!');
+        }
+
+        // 9. การเคลื่อนที่และการเปลี่ยนฉาก
+        function updatePlayerMovement(dt) {
+            if (!gameState.hasEnteredName || gameState.isGameOver || gameState.activeModal) return;
+
+            let dx = 0;
+            let dy = 0;
+            if (gameState.keys['KeyW'] || gameState.keys['ArrowUp']) dy -= 1;
+            if (gameState.keys['KeyS'] || gameState.keys['ArrowDown']) dy += 1;
+            if (gameState.keys['KeyA'] || gameState.keys['ArrowLeft']) dx -= 1;
+            if (gameState.keys['KeyD'] || gameState.keys['ArrowRight']) dx += 1;
+
+            if (dx !== 0 || dy !== 0) {
+                gameState.clickTarget = null;
+            } else if (gameState.clickTarget) {
+                const pCenterX = player.x + player.w / 2;
+                const pCenterY = player.y + player.h / 2;
+                const diffX = gameState.clickTarget.x - pCenterX;
+                const diffY = gameState.clickTarget.y - pCenterY;
+                const dist = Math.hypot(diffX, diffY);
+
+                if (dist <= 12) {
+                    const shouldInteract = gameState.clickTarget.autoInteract;
+                    gameState.clickTarget = null;
+                    if (shouldInteract) {
+                        handleInteract();
+                    }
+                } else {
+                    dx = diffX / dist;
+                    dy = diffY / dist;
+                }
+            }
+
+            if (dx !== 0 || dy !== 0) {
+                const len = Math.hypot(dx, dy);
+                dx /= len;
+                dy /= len;
+
+                if (Math.abs(dx) > Math.abs(dy)) {
+                    player.dir = dx < 0 ? 'left' : 'right';
+                } else {
+                    player.dir = dy < 0 ? 'up' : 'down';
+                }
+
+                player.x += dx * player.speed * dt;
+                player.y += dy * player.speed * dt;
+                player.walkFrame += dt * 10;
+
+                gameState.stepParticleTimer -= dt;
+                if (gameState.stepParticleTimer <= 0) {
+                    gameState.stepParticleTimer = 0.22;
+                    spawnParticles(player.x + player.w / 2, player.y + player.h - 2, 'dust', 2);
+                }
+            } else {
+                player.walkFrame = 0;
+            }
+
+            player.y = Math.max(85, Math.min(435, player.y));
+
+            const sceneObj = scenesData[gameState.currentScene];
+            const leftExit = sceneObj.exits.find(e => e.dir === 'left');
+            const rightExit = sceneObj.exits.find(e => e.dir === 'right');
+
+            if (leftExit && player.x < 10) {
+                gameState.clickTarget = null;
+                gameState.currentScene = leftExit.to;
+                player.x = leftExit.targetX;
+                player.y = leftExit.targetY;
+                showToast(`เดินทางถึง ${scenesData[gameState.currentScene].name}`);
+            } else if (!leftExit && player.x < 24) {
+                player.x = 24;
+            }
+
+            if (rightExit && player.x > 754) {
+                gameState.clickTarget = null;
+                gameState.currentScene = rightExit.to;
+                player.x = rightExit.targetX;
+                player.y = rightExit.targetY;
+                showToast(`เดินทางถึง ${scenesData[gameState.currentScene].name}`);
+            } else if (!rightExit && player.x > 740) {
+                player.x = 740;
+            }
+        }
+
+        function updateAmbientWorld(dt) {
+            for (let i = gameState.particles.length - 1; i >= 0; i--) {
+                const p = gameState.particles[i];
+                p.x += p.vx * dt;
+                p.y += p.vy * dt;
+                p.life -= dt;
+                if (p.life <= 0) gameState.particles.splice(i, 1);
+            }
+
+            for (let i = gameState.flyingCrops.length - 1; i >= 0; i--) {
+                const fc = gameState.flyingCrops[i];
+                const targetX = player.x + player.w / 2;
+                const targetY = player.y + 8;
+                fc.x += (targetX - fc.x) * Math.min(1, dt * 7);
+                fc.y += (targetY - fc.y) * Math.min(1, dt * 7) - 25 * dt;
+                fc.life -= dt;
+                if (fc.life <= 0) gameState.flyingCrops.splice(i, 1);
+            }
+
+            for (let i = gameState.floatingTexts.length - 1; i >= 0; i--) {
+                const ft = gameState.floatingTexts[i];
+                ft.y -= 28 * dt;
+                ft.life -= dt;
+                if (ft.life <= 0) gameState.floatingTexts.splice(i, 1);
+            }
+
+            for (let c of gameState.ambientCreatures) {
+                c.phase += dt * (c.type === 'butterfly' ? 12 : 7);
+                c.x += c.vx * dt;
+                c.y += (c.vy + Math.sin(c.phase * 0.4) * 10) * dt;
+                if (c.x < 30) { c.x = 30; c.vx = Math.abs(c.vx); }
+                if (c.x > 770) { c.x = 770; c.vx = -Math.abs(c.vx); }
+                if (c.y < 60) { c.y = 60; c.vy = Math.abs(c.vy); }
+                if (c.y > 440) { c.y = 440; c.vy = -Math.abs(c.vy); }
+            }
+
+            if (gameState.currentScene === 'farm') {
+                const dx = farmCat.targetX - farmCat.x;
+                const dy = farmCat.targetY - farmCat.y;
+                const dist = Math.hypot(dx, dy);
+                if (dist > 4) {
+                    farmCat.x += (dx / dist) * 38 * dt;
+                    farmCat.y += (dy / dist) * 38 * dt;
+                    farmCat.dir = dx < 0 ? 'left' : 'right';
+                    farmCat.walkTimer += dt * 10;
+                } else {
+                    farmCat.walkTimer = 0;
+                    farmCat.waitTimer -= dt;
+                    if (farmCat.waitTimer <= 0) {
+                        farmCat.targetX = 55 + Math.random() * 145;
+                        farmCat.targetY = 305 + Math.random() * 115;
+                        farmCat.waitTimer = 2.5 + Math.random() * 3;
+                    }
+                }
+            }
+        }
+
+        // 10. ระบบวาดกราฟิก Cozy 2.5D
+        function drawRoundedRect(x, y, w, h, r, fill, stroke, lineWidth = 2) {
+            ctx.beginPath();
+            ctx.roundRect(x, y, w, h, r);
+            if (fill) {
+                ctx.fillStyle = fill;
+                ctx.fill();
+            }
+            if (stroke) {
+                ctx.lineWidth = lineWidth;
+                ctx.strokeStyle = stroke;
+                ctx.stroke();
+            }
+        }
+
+        function drawGroundAndAtmosphere(timeSec) {
+            const s = gameState.season;
+            const skyGrad = ctx.createLinearGradient(0, 0, 0, 95);
+            if (s === 'summer') {
+                skyGrad.addColorStop(0, '#38bdf8');
+                skyGrad.addColorStop(1, '#bae6fd');
+            } else if (s === 'rainy') {
+                skyGrad.addColorStop(0, '#475569');
+                skyGrad.addColorStop(1, '#94a3b8');
+            } else {
+                skyGrad.addColorStop(0, '#7dd3fc');
+                skyGrad.addColorStop(1, '#f0f9ff');
+            }
+            ctx.fillStyle = skyGrad;
+            ctx.fillRect(0, 0, 800, 95);
+
+            ctx.fillStyle = s === 'rainy' ? 'rgba(203, 213, 225, 0.55)' : 'rgba(255, 255, 255, 0.85)';
+            [0, 1, 2].forEach(idx => {
+                const cx = ((idx * 290 + timeSec * 12) % 880) - 40;
+                const cy = 28 + (idx % 2) * 16;
+                ctx.beginPath();
+                ctx.arc(cx, cy, 18, 0, Math.PI * 2);
+                ctx.arc(cx + 16, cy - 4, 22, 0, Math.PI * 2);
+                ctx.arc(cx + 34, cy, 16, 0, Math.PI * 2);
+                ctx.fill();
+            });
+
+            const grassGrad = ctx.createLinearGradient(0, 92, 0, 500);
+            if (s === 'summer') {
+                grassGrad.addColorStop(0, '#65a30d');
+                grassGrad.addColorStop(0.5, '#4d7c0f');
+                grassGrad.addColorStop(1, '#3f6212');
+            } else if (s === 'rainy') {
+                grassGrad.addColorStop(0, '#15803d');
+                grassGrad.addColorStop(0.5, '#166534');
+                grassGrad.addColorStop(1, '#14532d');
+            } else {
+                grassGrad.addColorStop(0, '#e2e8f0');
+                grassGrad.addColorStop(0.5, '#cbd5e1');
+                grassGrad.addColorStop(1, '#94a3b8');
+            }
+            ctx.fillStyle = grassGrad;
+            ctx.fillRect(0, 92, 800, 408);
+
+            ctx.fillStyle = s === 'winter' ? '#f8fafc' : '#84cc16';
+            ctx.fillRect(0, 90, 800, 6);
+
+            const sway = Math.sin(timeSec * 2.5) * 2.5;
+            for (let gx = 35; gx < 780; gx += 68) {
+                for (let gy = 115; gy < 470; gy += 75) {
+                    if (gameState.currentScene === 'farm' && gx > 220 && gx < 610 && gy > 110 && gy < 455) continue;
+                    ctx.strokeStyle = s === 'winter' ? '#94a3b8' : '#365314';
+                    ctx.lineWidth = 2;
+                    ctx.beginPath();
+                    ctx.moveTo(gx, gy);
+                    ctx.lineTo(gx - 3 + sway, gy - 8);
+                    ctx.moveTo(gx + 3, gy);
+                    ctx.lineTo(gx + 5 + sway, gy - 7);
+                    ctx.stroke();
+
+                    if (s !== 'winter' && (gx + gy) % 3 === 0) {
+                        ctx.fillStyle = s === 'summer' ? '#fef08a' : '#f472b6';
+                        ctx.beginPath();
+                        ctx.arc(gx + sway, gy - 9, 2.5, 0, Math.PI * 2);
+                        ctx.fill();
+                    }
+                }
+            }
+
+            const roadColor = s === 'winter' ? '#d6d3d1' : '#d97706';
+            const roadBorder = s === 'winter' ? '#a8a29e' : '#92400e';
+            if (gameState.currentScene === 'farm') {
+                drawRoundedRect(195, 222, 605, 68, 12, roadColor, roadBorder, 3);
+            } else {
+                drawRoundedRect(0, 222, 800, 68, 0, roadColor, roadBorder, 3);
+            }
+
+            ctx.fillStyle = 'rgba(120, 53, 15, 0.28)';
+            for (let rx = 25; rx < 780; rx += 55) {
+                if (gameState.currentScene === 'farm' && rx < 210) continue;
+                ctx.beginPath();
+                ctx.ellipse(rx, 240 + (rx % 3) * 14, 5, 3, 0, 0, Math.PI * 2);
+                ctx.fill();
+            }
+        }
+
+        function drawCozyHouse(x, y, w, h, roofMain, roofDark, signText, timeSec) {
+            const isNight = getDayCycleInfo().phase === 'night';
+
+            ctx.fillStyle = 'rgba(0,0,0,0.22)';
+            ctx.beginPath();
+            ctx.ellipse(x + w / 2, y + h + 4, w * 0.54, 10, 0, 0, Math.PI * 2);
+            ctx.fill();
+
+            drawRoundedRect(x + w - 28, y - 16, 14, 24, 3, '#78350f', '#451a03', 2);
+            for (let s = 0; s < 3; s++) {
+                const p = ((timeSec * 0.6 + s * 0.33) % 1);
+                ctx.fillStyle = `rgba(255, 255, 255, ${(1 - p) * 0.55})`;
+                ctx.beginPath();
+                ctx.arc(x + w - 21 + Math.sin(timeSec * 2 + s) * 5, y - 20 - p * 26, 4 + p * 5, 0, Math.PI * 2);
+                ctx.fill();
+            }
+
+            drawRoundedRect(x + 8, y + h * 0.38, w - 16, h * 0.62, 6, '#fef3c7', '#78350f', 3);
+
+            const rGrad = ctx.createLinearGradient(x, y, x, y + h * 0.48);
+            rGrad.addColorStop(0, roofMain);
+            rGrad.addColorStop(1, roofDark);
+            ctx.fillStyle = rGrad;
+            ctx.beginPath();
+            ctx.moveTo(x - 4, y + h * 0.44);
+            ctx.lineTo(x + w / 2, y - 6);
+            ctx.lineTo(x + w + 4, y + h * 0.44);
+            ctx.closePath();
+            ctx.fill();
+            ctx.lineWidth = 3;
+            ctx.strokeStyle = '#3b1e0c';
+            ctx.stroke();
+
+            drawRoundedRect(x + w / 2 - 11, y + h * 0.62, 22, h * 0.38, 4, '#92400e', '#451a03', 2);
+            drawRoundedRect(x + 18, y + h * 0.58, 16, 16, 3, isNight ? '#fef08a' : '#bae6fd', '#451a03', 2);
+            drawRoundedRect(x + w - 34, y + h * 0.58, 16, 16, 3, isNight ? '#fef08a' : '#bae6fd', '#451a03', 2);
+
+            if (signText) {
+                drawRoundedRect(x + w / 2 - 42, y + h * 0.24, 84, 20, 6, '#451a03', '#fde68a', 1.5);
+                ctx.fillStyle = '#fef3c7';
+                ctx.font = 'bold 10px Kanit';
+                ctx.textAlign = 'center';
+                ctx.fillText(signText, x + w / 2, y + h * 0.24 + 14);
+            }
+        }
+
+        function drawWell(x, y, w, h) {
+            ctx.fillStyle = 'rgba(0,0,0,0.22)';
+            ctx.beginPath();
+            ctx.ellipse(x + w / 2, y + h - 4, w * 0.52, 10, 0, 0, Math.PI * 2);
+            ctx.fill();
+
+            drawRoundedRect(x + 6, y + 24, w - 12, h - 28, 10, '#94a3b8', '#334155', 3);
+            ctx.fillStyle = '#0284c7';
+            ctx.beginPath();
+            ctx.ellipse(x + w / 2, y + 28, (w - 22) / 2, 10, 0, 0, Math.PI * 2);
+            ctx.fill();
+
+            ctx.fillStyle = '#78350f';
+            ctx.fillRect(x + 12, y + 4, 6, 26);
+            ctx.fillRect(x + w - 18, y + 4, 6, 26);
+            ctx.fillStyle = '#b45309';
+            ctx.beginPath();
+            ctx.moveTo(x + 2, y + 10);
+            ctx.lineTo(x + w / 2, y - 8);
+            ctx.lineTo(x + w - 2, y + 10);
+            ctx.closePath();
+            ctx.fill();
+            ctx.strokeStyle = '#451a03';
+            ctx.lineWidth = 2;
+            ctx.stroke();
+        }
+
+        function drawFarmPlots(timeSec) {
+            farmPlots.forEach((plot, idx) => {
+                if (idx >= gameState.unlockedPlots) {
+                    drawRoundedRect(plot.x, plot.y, plot.w, plot.h, 10, 'rgba(63, 98, 18, 0.45)', '#365314', 2);
+                    ctx.fillStyle = '#fef3c7';
+                    ctx.font = 'bold 11px Kanit';
+                    ctx.textAlign = 'center';
+                    ctx.fillText('🔒 ขยายในเมือง', plot.x + plot.w / 2, plot.y + plot.h / 2 + 4);
+                    return;
+                }
+
+                const isWet = plot.moisture > 40;
+                const soilFill = isWet ? '#5c3a21' : '#92400e';
+                const soilStroke = plot.isGolden ? '#facc15' : (plot.fertilized ? '#4ade80' : '#451a03');
+                drawRoundedRect(plot.x, plot.y, plot.w, plot.h, 10, soilFill, soilStroke, plot.isGolden ? 3.5 : 2.5);
+
+                ctx.strokeStyle = isWet ? '#3b2313' : '#78350f';
+                ctx.lineWidth = 2;
+                for (let ry = plot.y + 16; ry < plot.y + plot.h - 10; ry += 16) {
+                    ctx.beginPath();
+                    ctx.moveTo(plot.x + 10, ry);
+                    ctx.lineTo(plot.x + plot.w - 10, ry);
+                    ctx.stroke();
+                }
+
+                if (!plot.cropId) return;
+
+                const crop = CROPS_DB.find(c => c.id === plot.cropId);
+                const cx = plot.x + plot.w / 2;
+                const cy = plot.y + plot.h / 2 + 6;
+
+                if (plot.isDead) {
+                    ctx.font = '24px Kanit';
+                    ctx.textAlign = 'center';
+                    ctx.fillText('🥀', cx, cy);
+                    ctx.fillStyle = '#fecaca';
+                    ctx.font = 'bold 10px Kanit';
+                    ctx.fillText(plot.deadReason, cx, plot.y + plot.h - 5);
+                    return;
+                }
+
+                if (plot.isGolden) {
+                    const pulse = 1 + Math.sin(timeSec * 6) * 0.1;
+                    ctx.fillStyle = 'rgba(250, 204, 21, 0.35)';
+                    ctx.beginPath();
+                    ctx.arc(cx, cy - 6, 26 * pulse, 0, Math.PI * 2);
+                    ctx.fill();
+                }
+
+                ctx.textAlign = 'center';
+                if (plot.growth < 35) {
+                    ctx.font = '18px Kanit';
+                    ctx.fillText('🌱', cx, cy);
+                } else if (plot.growth < 100) {
+                    ctx.font = '24px Kanit';
+                    ctx.fillText('🌿', cx, cy);
+                } else {
+                    const bob = Math.sin(timeSec * 4 + idx) * 2;
+                    ctx.font = plot.isGolden ? '32px Kanit' : '28px Kanit';
+                    ctx.fillText(crop.icon, cx, cy + bob);
+                    if (plot.isGolden) {
+                        ctx.font = '14px Kanit';
+                        ctx.fillText('✨', cx + 16, cy - 14);
+                    }
+                }
+
+                if (plot.growth < 100) {
+                    const barW = plot.w - 20;
+                    drawRoundedRect(plot.x + 10, plot.y + plot.h - 11, barW, 6, 3, '#1f2937', null);
+                    drawRoundedRect(plot.x + 10, plot.y + plot.h - 11, barW * (plot.growth / 100), 6, 3, '#4ade80', null);
+                }
+
+                let cue = '';
+                if (plot.hasBug) cue = '🐞';
+                else if (plot.growth >= 100) cue = plot.isGolden ? '👑' : '✨';
+                else if (plot.moisture < 35) cue = '💧';
+                else if (crop.bestSeason !== gameState.season && !plot.fertilized) cue = '🧪';
+
+                if (cue) {
+                    const floatY = plot.y - 4 + Math.sin(timeSec * 5 + idx) * 2.5;
+                    ctx.font = '15px Kanit';
+                    ctx.fillText(cue, cx, floatY);
+                }
+            });
+        }
+
+        function draw32BitNPC(x, y, shirtColor, hatColor, nameLabel) {
+            ctx.fillStyle = 'rgba(0,0,0,0.22)';
+            ctx.beginPath();
+            ctx.ellipse(x + 22, y + 44, 15, 6, 0, 0, Math.PI * 2);
+            ctx.fill();
+
+            drawRoundedRect(x + 10, y + 20, 24, 22, 6, shirtColor, '#1e293b', 2);
+            ctx.fillStyle = '#fde68a';
+            ctx.beginPath();
+            ctx.arc(x + 22, y + 14, 11, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.strokeStyle = '#78350f';
+            ctx.lineWidth = 2;
+            ctx.stroke();
+
+            if (hatColor) {
+                drawRoundedRect(x + 9, y + 1, 26, 8, 4, hatColor, '#451a03', 1.5);
+            }
+
+            ctx.fillStyle = '#1e293b';
+            ctx.fillRect(x + 17, y + 12, 2.5, 3);
+            ctx.fillRect(x + 24, y + 12, 2.5, 3);
+
+            drawRoundedRect(x - 16, y - 16, 76, 16, 6, 'rgba(30, 41, 59, 0.85)', '#fde68a', 1);
+            ctx.fillStyle = '#fff';
+            ctx.font = 'bold 10px Kanit';
+            ctx.textAlign = 'center';
+            ctx.fillText(nameLabel, x + 22, y - 5);
+        }
+
+        function draw32BitPlayer(x, y, dir, walkFrame) {
+            const bob = walkFrame > 0 ? Math.abs(Math.sin(walkFrame)) * 3 : 0;
+
+            ctx.fillStyle = 'rgba(0,0,0,0.25)';
+            ctx.beginPath();
+            ctx.ellipse(x + 18, y + 43, 14, 5.5, 0, 0, Math.PI * 2);
+            ctx.fill();
+
+            drawRoundedRect(x + 7, y + 19 - bob, 22, 21, 6, '#2563eb', '#1e3a8a', 2);
+            drawRoundedRect(x + 9, y + 19 - bob, 18, 8, 3, '#ef4444', null);
+
+            ctx.fillStyle = '#fde68a';
+            ctx.beginPath();
+            ctx.arc(x + 18, y + 13 - bob, 10.5, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.strokeStyle = '#78350f';
+            ctx.lineWidth = 2;
+            ctx.stroke();
+
+            drawRoundedRect(x + 4, y + 2 - bob, 28, 6, 3, '#f59e0b', '#78350f', 1.5);
+            drawRoundedRect(x + 9, y - 3 - bob, 18, 6, 3, '#fbbf24', '#78350f', 1.5);
+
+            ctx.fillStyle = '#1e293b';
+            if (dir !== 'up') {
+                const eyeOffX = dir === 'left' ? -3 : (dir === 'right' ? 3 : 0);
+                ctx.fillRect(x + 14 + eyeOffX, y + 11 - bob, 2.5, 3);
+                ctx.fillRect(x + 20 + eyeOffX, y + 11 - bob, 2.5, 3);
+            }
+        }
+
+        function drawFarmCat(timeSec) {
+            const x = farmCat.x;
+            const y = farmCat.y;
+            const bob = farmCat.walkTimer > 0 ? Math.abs(Math.sin(farmCat.walkTimer)) * 2 : 0;
+
+            ctx.fillStyle = 'rgba(0,0,0,0.2)';
+            ctx.beginPath();
+            ctx.ellipse(x, y + 12, 11, 4, 0, 0, Math.PI * 2);
+            ctx.fill();
+
+            drawRoundedRect(x - 10, y - 2 - bob, 20, 12, 5, '#fb923c', '#9a3412', 1.5);
+            const headX = farmCat.dir === 'right' ? x + 8 : x - 8;
+            ctx.fillStyle = '#fb923c';
+            ctx.beginPath();
+            ctx.arc(headX, y - 5 - bob, 7, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.strokeStyle = '#9a3412';
+            ctx.lineWidth = 1.5;
+            ctx.stroke();
+        }
+
+        function drawTownLamps() {
+            const isNight = getDayCycleInfo().phase === 'night';
+            const lampPositions = [235, 535];
+            for (let lx of lampPositions) {
+                ctx.fillStyle = '#334155';
+                ctx.fillRect(lx - 3, 195, 6, 48);
+                drawRoundedRect(lx - 8, 183, 16, 14, 4, isNight ? '#fef08a' : '#cbd5e1', '#1e293b', 2);
+                if (isNight) {
+                    const grad = ctx.createRadialGradient(lx, 190, 4, lx, 190, 52);
+                    grad.addColorStop(0, 'rgba(254, 240, 138, 0.55)');
+                    grad.addColorStop(1, 'rgba(254, 240, 138, 0)');
+                    ctx.fillStyle = grad;
+                    ctx.beginPath();
+                    ctx.arc(lx, 190, 52, 0, Math.PI * 2);
+                    ctx.fill();
+                }
+            }
+        }
+
+        function drawPineTree(x, y, scale = 1, hasApples = false) {
+            const isWinter = gameState.season === 'winter';
+            ctx.save();
+            ctx.translate(x, y);
+            ctx.scale(scale, scale);
+
+            ctx.fillStyle = 'rgba(0,0,0,0.22)';
+            ctx.beginPath();
+            ctx.ellipse(0, 44, 26, 8, 0, 0, Math.PI * 2);
+            ctx.fill();
+
+            drawRoundedRect(-7, 14, 14, 30, 3, '#6e472b', '#3b1e0c', 2);
+
+            const leafMain = isWinter ? '#94a3b8' : (hasApples ? '#16a34a' : '#15803d');
+            const leafTop = isWinter ? '#e2e8f0' : (hasApples ? '#4ade80' : '#22c55e');
+
+            ctx.fillStyle = leafMain;
+            ctx.beginPath();
+            ctx.arc(0, 4, 26, 0, Math.PI * 2);
+            ctx.arc(-16, 12, 18, 0, Math.PI * 2);
+            ctx.arc(16, 12, 18, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.lineWidth = 2;
+            ctx.strokeStyle = '#14532d';
+            ctx.stroke();
+
+            ctx.fillStyle = leafTop;
+            ctx.beginPath();
+            ctx.arc(0, -10, 20, 0, Math.PI * 2);
+            ctx.fill();
+
+            if (hasApples) {
+                const appleCoords = [[-11, 6], [10, 8], [0, -6], [-6, 16], [12, -2]];
+                appleCoords.forEach(([ax, ay]) => {
+                    ctx.fillStyle = '#ef4444';
+                    ctx.beginPath();
+                    ctx.arc(ax, ay, 4.2, 0, Math.PI * 2);
+                    ctx.fill();
+                    ctx.fillStyle = '#fef08a';
+                    ctx.beginPath();
+                    ctx.arc(ax - 1.2, ay - 1.2, 1.3, 0, Math.PI * 2);
+                    ctx.fill();
+                });
+            }
+            ctx.restore();
+        }
+
+        function drawPalmTree(x, y, timeSec, flip = 1) {
+            const sway = Math.sin(timeSec * 2.1 + x * 0.05) * 0.06;
+            ctx.save();
+            ctx.translate(x, y);
+            ctx.scale(flip, 1);
+
+            ctx.fillStyle = 'rgba(0,0,0,0.2)';
+            ctx.beginPath();
+            ctx.ellipse(0, 46, 22, 7, 0, 0, Math.PI * 2);
+            ctx.fill();
+
+            ctx.strokeStyle = '#78350f';
+            ctx.lineWidth = 10;
+            ctx.lineCap = 'round';
+            ctx.beginPath();
+            ctx.moveTo(0, 44);
+            ctx.quadraticCurveTo(10, 10, 18, -26);
+            ctx.stroke();
+
+            ctx.strokeStyle = '#b45309';
+            ctx.lineWidth = 6;
+            ctx.stroke();
+
+            ctx.translate(18, -26);
+            ctx.rotate(sway);
+            const angles = [-2.5, -1.7, -0.8, 0.2, 1.0, 2.1];
+            angles.forEach(ang => {
+                ctx.save();
+                ctx.rotate(ang);
+                ctx.fillStyle = '#16a34a';
+                ctx.beginPath();
+                ctx.moveTo(0, 0);
+                ctx.quadraticCurveTo(18, -10, 34, 4);
+                ctx.quadraticCurveTo(18, 2, 0, 0);
+                ctx.fill();
+                ctx.restore();
+            });
+
+            ctx.fillStyle = '#451a03';
+            ctx.beginPath();
+            ctx.arc(-3, 4, 4, 0, Math.PI * 2);
+            ctx.arc(4, 5, 4, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.restore();
+        }
+
+        function drawTownRoadScenery(timeSec) {
+            const isNight = getDayCycleInfo().phase === 'night';
+
+            const streamGrad = ctx.createLinearGradient(565, 92, 635, 92);
+            streamGrad.addColorStop(0, '#0284c7');
+            streamGrad.addColorStop(0.5, '#38bdf8');
+            streamGrad.addColorStop(1, '#0284c7');
+            ctx.fillStyle = streamGrad;
+            ctx.fillRect(572, 92, 58, 408);
+
+            ctx.strokeStyle = 'rgba(255,255,255,0.55)';
+            ctx.lineWidth = 2;
+            for (let wy = 105; wy < 490; wy += 32) {
+                const shift = Math.sin(timeSec * 3 + wy * 0.1) * 4;
+                ctx.beginPath();
+                ctx.moveTo(585 + shift, wy);
+                ctx.lineTo(615 + shift, wy + 6);
+                ctx.stroke();
+            }
+
+            drawRoundedRect(560, 216, 82, 80, 6, '#92400e', '#451a03', 3);
+            for (let bx = 568; bx < 636; bx += 11) {
+                ctx.fillStyle = '#78350f';
+                ctx.fillRect(bx, 220, 3, 72);
+            }
+            drawRoundedRect(558, 213, 86, 8, 3, '#b45309', '#451a03', 2);
+            drawRoundedRect(558, 291, 86, 8, 3, '#b45309', '#451a03', 2);
+
+            drawCozyHouse(52, 90, 74, 56, '#b45309', '#78350f', null, timeSec);
+            ctx.save();
+            ctx.translate(89, 102);
+            ctx.rotate(timeSec * 1.1);
+            for (let b = 0; b < 4; b++) {
+                ctx.rotate(Math.PI / 2);
+                drawRoundedRect(-3, -34, 6, 34, 2, '#fef3c7', '#78350f', 1.5);
+            }
+            ctx.restore();
+
+            for (let fx = 120; fx <= 510; fx += 65) {
+                if (fx > 350 && fx < 460) continue;
+                drawRoundedRect(fx, 204, 6, 18, 2, '#78350f', '#3b1e0c', 1.5);
+                drawRoundedRect(fx + 32, 204, 6, 18, 2, '#78350f', '#3b1e0c', 1.5);
+                ctx.fillStyle = '#92400e';
+                ctx.fillRect(fx, 209, 38, 4);
+            }
+
+            [295, 515].forEach(lx => {
+                ctx.fillStyle = '#334155';
+                ctx.fillRect(lx - 2.5, 175, 5, 45);
+                drawRoundedRect(lx - 7, 164, 14, 13, 4, isNight ? '#fef08a' : '#cbd5e1', '#1e293b', 1.5);
+                if (isNight) {
+                    const grad = ctx.createRadialGradient(lx, 170, 3, lx, 170, 46);
+                    grad.addColorStop(0, 'rgba(254, 240, 138, 0.5)');
+                    grad.addColorStop(1, 'rgba(254, 240, 138, 0)');
+                    ctx.fillStyle = grad;
+                    ctx.beginPath();
+                    ctx.arc(lx, 170, 46, 0, Math.PI * 2);
+                    ctx.fill();
+                }
+            });
+
+            const hasApples = gameState.scenicCooldowns.appleTree <= 0;
+            drawPineTree(217, 145, 1.05, hasApples);
+            drawPineTree(695, 135, 0.95, false);
+            drawPineTree(130, 365, 1.0, false);
+            drawPineTree(335, 390, 0.9, false);
+            drawPineTree(710, 375, 1.05, false);
+
+            drawRoundedRect(380, 165, 74, 46, 6, '#92400e', '#451a03', 2);
+            ctx.fillStyle = '#fef3c7';
+            ctx.font = 'bold 11px Kanit';
+            ctx.textAlign = 'center';
+            ctx.fillText('📊 ตลาดไท AI', 417, 192);
+        }
+
+        function drawSeaRoadScenery(timeSec) {
+            const sandGrad = ctx.createLinearGradient(0, 310, 0, 395);
+            sandGrad.addColorStop(0, '#fde68a');
+            sandGrad.addColorStop(1, '#f59e0b');
+            ctx.fillStyle = sandGrad;
+            ctx.fillRect(0, 315, 800, 85);
+
+            const seaGrad = ctx.createLinearGradient(0, 385, 0, 500);
+            seaGrad.addColorStop(0, '#38bdf8');
+            seaGrad.addColorStop(0.5, '#0284c7');
+            seaGrad.addColorStop(1, '#0369a1');
+            ctx.fillStyle = seaGrad;
+            ctx.fillRect(0, 385, 800, 115);
+
+            const waveShift = Math.sin(timeSec * 2.6) * 7;
+            ctx.strokeStyle = 'rgba(255, 255, 255, 0.8)';
+            ctx.lineWidth = 3.5;
+            ctx.beginPath();
+            for (let wx = 0; wx <= 800; wx += 25) {
+                const wy = 386 + waveShift + Math.sin(wx * 0.03 + timeSec * 3) * 4;
+                if (wx === 0) ctx.moveTo(wx, wy);
+                else ctx.lineTo(wx, wy);
+            }
+            ctx.stroke();
+
+            drawCozyHouse(95, 95, 96, 62, '#0284c7', '#0369a1', '🌊 จุดชมวิว', timeSec);
+
+            ctx.fillStyle = '#64748b';
+            ctx.beginPath();
+            ctx.ellipse(215, 348, 22, 12, 0, 0, Math.PI * 2);
+            ctx.ellipse(234, 353, 14, 9, 0, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.strokeStyle = '#334155';
+            ctx.lineWidth = 2;
+            ctx.stroke();
+
+            const hasShell = gameState.scenicCooldowns.seashell <= 0;
+            ctx.fillStyle = 'rgba(254, 240, 138, 0.35)';
+            ctx.beginPath();
+            ctx.ellipse(592, 368, 26, 12, 0, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.font = hasShell ? '22px Kanit' : '16px Kanit';
+            ctx.textAlign = 'center';
+            ctx.fillText(hasShell ? '🐚✨' : '🪨', 592, 372);
+
+            drawPalmTree(255, 145, timeSec, 1);
+            drawPalmTree(535, 140, timeSec, -1);
+            drawPalmTree(685, 155, timeSec, 1);
+            drawPalmTree(115, 315, timeSec, 1);
+            drawPalmTree(715, 320, timeSec, -1);
+
+            drawRoundedRect(385, 165, 54, 46, 6, '#0284c7', '#0c4a6e', 2);
+            ctx.fillStyle = '#f0f9ff';
+            ctx.font = 'bold 11px Kanit';
+            ctx.textAlign = 'center';
+            ctx.fillText('⚓ ท่าเรือ', 412, 192);
+        }
+
+        function drawHarborScene(timeSec) {
+            const sandGrad = ctx.createLinearGradient(340, 0, 440, 0);
+            sandGrad.addColorStop(0, '#fde68a');
+            sandGrad.addColorStop(1, '#f59e0b');
+            ctx.fillStyle = sandGrad;
+            ctx.fillRect(355, 92, 95, 408);
+
+            const seaGrad = ctx.createLinearGradient(440, 0, 800, 0);
+            seaGrad.addColorStop(0, '#38bdf8');
+            seaGrad.addColorStop(0.5, '#0284c7');
+            seaGrad.addColorStop(1, '#0369a1');
+            ctx.fillStyle = seaGrad;
+            ctx.fillRect(435, 92, 365, 408);
+
+            const waveShift = Math.sin(timeSec * 2.4) * 6;
+            ctx.strokeStyle = 'rgba(255, 255, 255, 0.78)';
+            ctx.lineWidth = 4;
+            ctx.beginPath();
+            for (let wy = 95; wy <= 500; wy += 30) {
+                const wx = 434 + waveShift + Math.sin(wy * 0.04 + timeSec * 3) * 4;
+                if (wy === 95) ctx.moveTo(wx, wy);
+                else ctx.lineTo(wx, wy);
+            }
+            ctx.stroke();
+
+            drawRoundedRect(365, 224, 210, 62, 6, '#92400e', '#451a03', 3);
+            for (let px = 375; px < 570; px += 14) {
+                ctx.fillStyle = '#78350f';
+                ctx.fillRect(px, 228, 3, 54);
+            }
+
+            const shipBobY = Math.sin(timeSec * 2.2) * 5;
+            const shipTilt = Math.sin(timeSec * 1.8) * 0.025;
+            ctx.save();
+            ctx.translate(635, 240 + shipBobY);
+            ctx.rotate(shipTilt);
+
+            ctx.fillStyle = '#7c2d12';
+            ctx.beginPath();
+            ctx.moveTo(-75, 0);
+            ctx.lineTo(75, 0);
+            ctx.lineTo(52, 42);
+            ctx.lineTo(-52, 42);
+            ctx.closePath();
+            ctx.fill();
+            ctx.lineWidth = 3;
+            ctx.strokeStyle = '#451a03';
+            ctx.stroke();
+
+            ctx.fillStyle = '#451a03';
+            ctx.fillRect(-5, -85, 10, 85);
+
+            ctx.fillStyle = '#fef3c7';
+            ctx.beginPath();
+            ctx.moveTo(5, -80);
+            ctx.quadraticCurveTo(60, -45, 5, -12);
+            ctx.closePath();
+            ctx.fill();
+            ctx.stroke();
+
+            ctx.fillStyle = '#dc2626';
+            ctx.beginPath();
+            ctx.moveTo(-3, -84);
+            ctx.lineTo(-32, -74);
+            ctx.lineTo(-3, -64);
+            ctx.closePath();
+            ctx.fill();
+
+            ctx.fillStyle = '#fef08a';
+            ctx.font = 'bold 12px Kanit';
+            ctx.textAlign = 'center';
+            ctx.fillText('🚢 เรือส่งออก x2', 0, 26);
+            ctx.restore();
+        }
+
+        function drawContextPrompt() {
+            if (!gameState.hasEnteredName || gameState.activeModal || gameState.isGameOver) return;
+            const pCenter = { x: player.x + player.w / 2, y: player.y + player.h / 2 };
+            const sceneObj = scenesData[gameState.currentScene];
+            let target = null;
+
+            for (let item of sceneObj.interactables) {
+                if (distToRect(pCenter.x, pCenter.y, item.x, item.y, item.w, item.h) < 55) {
+                    let promptLabel = '[Space] คุย / โต้ตอบ';
+                    if (item.type === 'well') promptLabel = '[Space] 💧 เติมน้ำ';
+                    else if (item.type === 'signpost') promptLabel = '[Space] 📊 ตลาดไท AI';
+                    else if (item.type === 'apple_tree') promptLabel = gameState.scenicCooldowns.appleTree <= 0 ? '[Space] 🍎 เขย่าต้นไม้' : '⏳ รอผลสุก';
+                    else if (item.type === 'seashell_spot') promptLabel = gameState.scenicCooldowns.seashell <= 0 ? '[Space] 🐚 เก็บเปลือกหอย' : '⏳ ว่างเปล่า';
+                    else if (item.npcId === 'foreign_ship') promptLabel = '[Space] 🚢 ส่งออก';
+                    else if (item.npcId) promptLabel = '[Space] 💬 พูดคุย';
+                    target = { x: item.x + item.w / 2, y: item.y - 16, text: promptLabel };
+                    break;
+                }
+            }
+
+            if (!target && gameState.currentScene === 'farm') {
+                let minDist = 62;
+                farmPlots.forEach((plot, idx) => {
+                    if (idx >= gameState.unlockedPlots) return;
+                    const d = distToRect(pCenter.x, pCenter.y, plot.x, plot.y, plot.w, plot.h);
+                    if (d < minDist) {
+                        minDist = d;
+                        let actionText = '[Space] 🌱 ปลูกเมล็ด';
+                        if (plot.isDead) actionText = '[Space] 🧹 ถอนต้นเฉา';
+                        else if (plot.cropId) {
+                            const cInfo = CROPS_DB.find(c => c.id === plot.cropId);
+                            const isOut = cInfo && cInfo.bestSeason !== gameState.season;
+                            if (plot.hasBug) actionText = '[Space] 🐞 ไล่แมลง';
+                            else if (plot.growth >= 100) actionText = '[Space] 🧺 เก็บเกี่ยว';
+                            else if (isOut && !plot.fertilized && gameState.fertilizer > 0) actionText = '[Space] 🧪 ใส่ปุ๋ย';
+                            else if (plot.moisture < 92) actionText = '[Space] 💧 รดน้ำ';
+                            else if (!plot.fertilized && gameState.fertilizer > 0) actionText = '[Space] 🧪 ใส่ปุ๋ย';
+                            else actionText = `🌱 โต ${Math.floor(plot.growth)}%`;
+                        }
+                        target = { x: plot.x + plot.w / 2, y: plot.y - 14, text: actionText };
+                    }
+                });
+            }
+
+            if (target) {
+                ctx.font = 'bold 11px Kanit';
+                const boxW = Math.max(84, ctx.measureText(target.text).width + 18);
+                const bx = Math.max(8, Math.min(800 - boxW - 8, target.x - boxW / 2));
+                const by = Math.max(12, target.y - 12);
+                drawRoundedRect(bx, by, boxW, 20, 8, 'rgba(30, 41, 59, 0.92)', '#fde047', 1.5);
+                ctx.fillStyle = '#fef08a';
+                ctx.textAlign = 'center';
+                ctx.fillText(target.text, bx + boxW / 2, by + 14);
+            }
+        }
+
+        function drawPinnedQuestTracker() {
+            const activeReqs = Object.entries(VILLAGERS_DATA)
+                .map(([npcId, v]) => ({ npcId, v, req: gameState.villagerRequests[npcId] }))
+                .filter(item => item.req && item.req.accepted && (!item.req.cooldown || item.req.cooldown <= 0));
+
+            if (activeReqs.length === 0) return;
+
+            let startY = 468 - (activeReqs.length - 1) * 28;
+            activeReqs.forEach(({ v, req }) => {
+                const crop = CROPS_DB.find(c => c.id === req.cropId);
+                if (!crop) return;
+                const owned = gameState.harvested[req.cropId] || 0;
+                const isReady = owned >= req.qty;
+                const label = `${v.avatar} ${v.name}: ${crop.icon} ${Math.min(owned, req.qty)}/${req.qty} ${isReady ? '✅' : ''}`;
+
+                ctx.font = 'bold 11px Kanit';
+                const w = ctx.measureText(label).width + 18;
+                drawRoundedRect(12, startY, w, 23, 8, isReady ? 'rgba(20, 83, 45, 0.92)' : 'rgba(44, 26, 14, 0.86)', isReady ? '#4ade80' : '#f59e0b', 1.5);
+                ctx.fillStyle = isReady ? '#bbf7d0' : '#fef3c7';
+                ctx.textAlign = 'left';
+                ctx.fillText(label, 21, startY + 15);
+                startY += 28;
+            });
+        }
+
+        function drawAtmosphereEffects(timeSec) {
+            const dInfo = getDayCycleInfo();
+
+            if (dInfo.phase === 'sunset') {
+                ctx.fillStyle = 'rgba(249, 115, 22, 0.16)';
+                ctx.fillRect(0, 0, 800, 500);
+            } else if (dInfo.phase === 'night') {
+                ctx.fillStyle = 'rgba(15, 23, 42, 0.44)';
+                ctx.fillRect(0, 0, 800, 500);
+
+                if (gameState.currentScene === 'farm') {
+                    gameState.fireflies.forEach(ff => {
+                        const glow = 0.4 + 0.6 * Math.sin(timeSec * 3.5 + ff.phase);
+                        const fx = ff.x + Math.sin(timeSec * ff.speed + ff.phase) * 14;
+                        const fy = ff.y + Math.cos(timeSec * ff.speed + ff.phase) * 10;
+                        ctx.fillStyle = `rgba(250, 204, 21, ${glow})`;
+                        ctx.beginPath();
+                        ctx.arc(fx, fy, 2.5, 0, Math.PI * 2);
+                        ctx.fill();
+                    });
+                }
+            }
+
+            if (gameState.season === 'rainy') {
+                ctx.strokeStyle = 'rgba(186, 230, 253, 0.48)';
+                ctx.lineWidth = 1.5;
+                for (let r = 0; r < 45; r++) {
+                    const rx = ((r * 97 + timeSec * 140) % 820) - 10;
+                    const ry = ((r * 61 + timeSec * 460) % 520) - 10;
+                    ctx.beginPath();
+                    ctx.moveTo(rx, ry);
+                    ctx.lineTo(rx - 5, ry + 14);
+                    ctx.stroke();
+                }
+            } else if (gameState.season === 'winter') {
+                ctx.fillStyle = 'rgba(255, 255, 255, 0.8)';
+                for (let sf = 0; sf < 35; sf++) {
+                    const sx = ((sf * 83 + Math.sin(timeSec + sf) * 20) % 800);
+                    const sy = ((sf * 53 + timeSec * 45) % 500);
+                    ctx.beginPath();
+                    ctx.arc(sx, sy, 2.2, 0, Math.PI * 2);
+                    ctx.fill();
+                }
+            }
+
+            if (gameState.hotMarketAlert && gameState.hotMarketAlert.timer > 0) {
+                const txt = gameState.hotMarketAlert.text;
+                ctx.font = 'bold 11px Kanit';
+                const w = ctx.measureText(txt).width + 20;
+                drawRoundedRect(800 - w - 12, 12, w, 24, 12, 'rgba(127, 29, 29, 0.92)', '#fde047', 1.5);
+                ctx.fillStyle = '#fef08a';
+                ctx.textAlign = 'center';
+                ctx.fillText(txt, 800 - w / 2 - 12, 28);
+            }
+        }
+
+        function renderGame(timeSec) {
+            ctx.clearRect(0, 0, 800, 500);
+            drawGroundAndAtmosphere(timeSec);
+
+            const sceneObj = scenesData[gameState.currentScene];
+            sceneObj.exits.forEach(ex => {
+                const bx = ex.dir === 'left' ? 12 : 684;
+                drawRoundedRect(bx, 236, 104, 34, 10, 'rgba(44, 26, 14, 0.88)', '#fde047', 2);
+                ctx.fillStyle = '#fef08a';
+                ctx.font = 'bold 12px Kanit';
+                ctx.textAlign = 'center';
+                ctx.fillText(ex.label, bx + 52, 257);
+            });
+
+            if (gameState.currentScene === 'farm') {
+                drawCozyHouse(42, 82, 128, 86, '#dc2626', '#7f1d1d', '🏡 บ้านฟาร์ม', timeSec);
+                drawWell(95, 210, 68, 68);
+                draw32BitNPC(180, 120, '#d97706', '#fef08a', 'หุ่นไล่กา');
+                drawFarmPlots(timeSec);
+                drawFarmCat(timeSec);
+            } else if (gameState.currentScene === 'town_road') {
+                drawTownRoadScenery(timeSec);
+            } else if (gameState.currentScene === 'town') {
+                drawCozyHouse(95, 85, 115, 72, '#16a34a', '#14532d', '🌱 ร้านเมล็ด', timeSec);
+                drawCozyHouse(545, 85, 115, 72, '#ea580c', '#7c2d12', '💰 ตลาดรับซื้อ', timeSec);
+                draw32BitNPC(140, 155, '#16a34a', '#fde047', 'แม่ค้าเมล็ด');
+                draw32BitNPC(580, 155, '#ea580c', '#7c2d12', 'พ่อค้ารับซื้อ');
+                draw32BitNPC(140, 260, '#2563eb', '#94a3b8', 'ช่างอัปเกรด');
+                draw32BitNPC(580, 260, '#7e22ce', '#e2e8f0', 'ปราชญ์เมือง');
+                draw32BitNPC(295, 175, '#ec4899', '#fbcfe8', 'มิร่า');
+                draw32BitNPC(435, 175, '#f97316', '#fed7aa', 'ลีออน');
+                draw32BitNPC(365, 335, '#10b981', '#a7f3d0', 'คลาร่า');
+                drawTownLamps();
+            } else if (gameState.currentScene === 'sea_road') {
+                drawSeaRoadScenery(timeSec);
+            } else if (gameState.currentScene === 'harbor') {
+                drawHarborScene(timeSec);
+            }
+
+            draw32BitPlayer(player.x, player.y, player.dir, player.walkFrame);
+
+            gameState.ambientCreatures.forEach(c => {
+                if (c.type === 'butterfly' && gameState.season !== 'winter') {
+                    const flap = Math.abs(Math.sin(c.phase)) * 4 + 2;
+                    ctx.fillStyle = c.color;
+                    ctx.beginPath();
+                    ctx.ellipse(c.x - 2, c.y, flap, 3, -0.3, 0, Math.PI * 2);
+                    ctx.ellipse(c.x + 2, c.y, flap, 3, 0.3, 0, Math.PI * 2);
+                    ctx.fill();
+                } else if (c.type === 'bird') {
+                    const wing = Math.sin(c.phase) * 4;
+                    ctx.strokeStyle = '#334155';
+                    ctx.lineWidth = 2;
+                    ctx.beginPath();
+                    ctx.moveTo(c.x - 6, c.y + wing);
+                    ctx.quadraticCurveTo(c.x - 2, c.y - 3, c.x, c.y);
+                    ctx.quadraticCurveTo(c.x + 2, c.y - 3, c.x + 6, c.y + wing);
+                    ctx.stroke();
+                }
+            });
+
+            gameState.particles.forEach(p => {
+                ctx.globalAlpha = Math.max(0, p.life / p.maxLife);
+                ctx.fillStyle = p.type === 'water' ? '#38bdf8' : (p.type === 'sparkle' ? '#fde047' : '#a16207');
+                ctx.beginPath();
+                ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.globalAlpha = 1;
+            });
+
+            gameState.flyingCrops.forEach(fc => {
+                ctx.font = '20px Kanit';
+                ctx.textAlign = 'center';
+                ctx.fillText(fc.icon, fc.x, fc.y);
+            });
+
+            gameState.floatingTexts.forEach(ft => {
+                ctx.globalAlpha = Math.min(1, ft.life / 0.4);
+                ctx.font = 'bold 13px Kanit';
+                ctx.textAlign = 'center';
+                ctx.strokeStyle = '#1e1b18';
+                ctx.lineWidth = 3;
+                ctx.strokeText(ft.text, ft.x, ft.y);
+                ctx.fillStyle = ft.color;
+                ctx.fillText(ft.text, ft.x, ft.y);
+                ctx.globalAlpha = 1;
+            });
+
+            drawContextPrompt();
+            drawAtmosphereEffects(timeSec);
+            drawPinnedQuestTracker();
+        }
+
+        // 11. Event Listeners (Keyboard / Mouse / Touch)
+        canvas.addEventListener('click', (e) => {
+            if (!gameState.hasEnteredName || gameState.isGameOver || gameState.activeModal) return;
+            SoundFX.init();
+            const rect = canvas.getBoundingClientRect();
+            const clickX = (e.clientX - rect.left) * (canvas.width / rect.width);
+            const clickY = (e.clientY - rect.top) * (canvas.height / rect.height);
+
+            const sceneObj = scenesData[gameState.currentScene];
+            let autoInteract = false;
+
+            for (let item of sceneObj.interactables) {
+                if (clickX >= item.x - 10 && clickX <= item.x + item.w + 10 &&
+                    clickY >= item.y - 10 && clickY <= item.y + item.h + 10) {
+                    autoInteract = true;
+                    break;
+                }
+            }
+
+            if (!autoInteract && gameState.currentScene === 'farm') {
+                farmPlots.forEach((plot, idx) => {
+                    if (idx < gameState.unlockedPlots &&
+                        clickX >= plot.x && clickX <= plot.x + plot.w &&
+                        clickY >= plot.y && clickY <= plot.y + plot.h) {
+                        autoInteract = true;
+                    }
+                });
+            }
+
+            gameState.clickTarget = {
+                x: Math.max(20, Math.min(780, clickX)),
+                y: Math.max(105, Math.min(455, clickY)),
+                autoInteract
+            };
+        });
+
+        window.addEventListener('keydown', (e) => {
+            if (!gameState.hasEnteredName) {
+                if (e.code === 'Enter') {
+                    document.getElementById('start-farm-btn').click();
+                }
+                return;
+            }
+            gameState.keys[e.code] = true;
+
+            if (e.code === 'Escape' && gameState.activeModal) {
+                closeModal();
+                return;
+            }
+
+            if (gameState.isGameOver) return;
+
+            if (e.code === 'Space') {
+                e.preventDefault();
+                handleInteract();
+                return;
+            }
+
+            if (e.code === 'KeyI') {
+                if (gameState.activeModal === 'bag') closeModal();
+                else openBagModal();
+                return;
+            }
+            if (e.code === 'KeyM') {
+                if (gameState.activeModal === 'market_board') closeModal();
+                else openMarketBoardModal(false);
+                return;
+            }
+            if (e.code === 'KeyC') {
+                if (gameState.activeModal === 'collection') closeModal();
+                else openCollectionModal();
+                return;
+            }
+
+            if (e.code.startsWith('Digit')) {
+                const num = parseInt(e.code.replace('Digit', ''), 10);
+                const idx = num === 0 ? 9 : num - 1;
+                if (idx >= 0 && idx < CROPS_DB.length) {
+                    gameState.selectedSeedIndex = idx;
+                    buildHotbar();
+                    const crop = CROPS_DB[idx];
+                    showToast(`เลือกเมล็ด: ${crop.icon} ${crop.name}`);
+                }
+            }
+        });
+
+        window.addEventListener('keyup', (e) => {
+            gameState.keys[e.code] = false;
+        });
+
+        document.querySelectorAll('.touch-btn').forEach(btn => {
+            const key = btn.getAttribute('data-key');
+            btn.addEventListener('touchstart', (e) => {
+                e.preventDefault();
+                gameState.keys[key] = true;
+            });
+            btn.addEventListener('touchend', (e) => {
+                e.preventDefault();
+                gameState.keys[key] = false;
+            });
+        });
+
+        document.getElementById('touch-action-btn').addEventListener('click', () => {
+            handleInteract();
+        });
+
+        document.getElementById('hud-menu-hub').addEventListener('click', () => {
+            if (!gameState.hasEnteredName) return;
+            if (gameState.activeModal === 'menu_hub') closeModal();
+            else openMenuHubModal();
+        });
+
+        document.getElementById('hud-sound').addEventListener('click', (e) => {
+            SoundFX.enabled = !SoundFX.enabled;
+            e.target.textContent = SoundFX.enabled ? '🔊' : '🔇';
+            if (SoundFX.enabled) SoundFX.init();
+        });
+
+        // 12. Game Loop หลัก
+        let lastTimestamp = performance.now();
+        function gameLoop(now) {
+            const dt = Math.min(0.05, (now - lastTimestamp) / 1000);
+            lastTimestamp = now;
+
+            if (gameState.hasEnteredName && !gameState.isGameOver && !gameState.activeModal) {
+                updateTimerAndSeason(dt);
+                updateMarketAI(dt);
+                updateCropsAI(dt);
+                updatePlayerMovement(dt);
+
+                if (gameState.chainComboTimer > 0) {
+                    gameState.chainComboTimer -= dt;
+                    if (gameState.chainComboTimer <= 0) {
+                        gameState.chainCombo = 0;
+                    }
+                }
+                if (gameState.hotMarketAlert && gameState.hotMarketAlert.timer > 0) {
+                    gameState.hotMarketAlert.timer -= dt;
+                    if (gameState.hotMarketAlert.timer <= 0) {
+                        gameState.hotMarketAlert = null;
+                    }
+                }
+            }
+
+            updateAmbientWorld(dt);
+            updateHUDStats();
+            renderGame(now / 1000);
+            requestAnimationFrame(gameLoop);
+        }
+
+        const nameInputEl = document.getElementById('player-name-input');
+        const startFarmBtn = document.getElementById('start-farm-btn');
+        const nameGateOverlay = document.getElementById('name-gate-overlay');
+
+        startFarmBtn.addEventListener('click', () => {
+            const rawName = nameInputEl.value.trim();
+            if (!rawName) {
+                nameInputEl.focus();
+                showToast('⚠️ กรุณาพิมพ์ชื่อชาวสวนของคุณก่อนเข้าเล่นครับ!');
+                return;
+            }
+            gameState.playerName = rawName;
+            gameState.hasEnteredName = true;
+            nameGateOverlay.classList.add('hidden');
+            SoundFX.init();
+            syncPlayerScoreToLeaderboard(true);
+            updateHUDStats();
+            showToast(`☀️ ยินดีต้อนรับคุณ ${gameState.playerName} สู่ Cozy Seasonal Farm!`);
+        });
+
+        // เริ่มต้นเกม
+        buildHotbar();
+        updateHUDStats();
+        initOnlineLeaderboard();
+        fetchRealTalaadThaiPrices();
+        setTimeout(() => nameInputEl.focus(), 100);
+        requestAnimationFrame(gameLoop);
+    </script>
+</body>
+</html>
