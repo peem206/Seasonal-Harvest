@@ -29,8 +29,8 @@
 
 1. **ดาวน์โหลดโค้ด:**
    ```
- [https://github.com/peem206/Seasonal-Harvest.git]
- (หรือกดปุ่ม Code -> Download ZIP แล้วแตกไฟล์)
+[https://github.com/peem206/Seasonal-Harvest.git]
+(หรือกดปุ่ม Code -> Download ZIP แล้วแตกไฟล์)
    ```
 
 2. **ตั้งค่า API Key:**
